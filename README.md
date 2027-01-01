@@ -4,9 +4,9 @@ A cozy, turn-based browser game about running a small refill shop, balancing bus
 
 ## Project status
 
-M01 and M02 are merged into `main`. M03 customer and sales simulation is implemented on `feature/m03-customer-sales` and awaiting owner review. V1 is not yet a complete playable game or playtested.
+M01–M03 are merged into `main`. M04 Finance Engine is implemented on `feature/m04-finance-engine` and awaiting owner review. V1 is not yet a complete playable game or playtested.
 
-The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, and a functional test UI. Full finance reporting and expense accrual/close settlement, upgrades, scoring, and the complete event experience remain unimplemented.
+The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, daily finance close, and a functional test UI. Upgrade purchasing, final scoring, and the complete event experience remain unimplemented.
 
 | Attribute | Current direction |
 |---|---|
@@ -114,7 +114,17 @@ The owner-provided M03 UAT checklist was exercised in the browser on 2027-01-01.
 
 For UAT13, an initial Rice-only run did not produce any Rice requests with the fixed demo seed, so it could not establish price rejection. The recorded passing run stocked all six products to ensure every seeded product preference encountered stock, then priced each above the maximum price ratio for all customer segments. No economic parameters or simulation logic were changed for UAT.
 
-M03 includes only the M04/M05 seams required by the approved rules: event selection/snapshots and visitor/customer-mix effects, plus paying existing outstanding expenses from sale receipts. Daily expense accrual and close-time settlement remain M04; maintenance expense is recorded in the event snapshot but not charged yet. Full event UX, upgrades, finance reporting and final scoring remain later milestones. No economic parameters were changed. A complete 30-day run, mobile/keyboard accessibility, and cross-browser compatibility have not been tested.
+M03 includes only the M04/M05 seams required by the approved rules: event selection/snapshots and visitor/customer-mix effects, plus paying existing outstanding expenses from sale receipts. M04 now adds daily expense accrual and close settlement. Maintenance expense is recorded in the event snapshot and charged at close. Upgrade purchasing, full event UX, and final scoring remain later milestones. No economic parameters were changed. A complete 30-day run, mobile/keyboard accessibility, and cross-browser compatibility have not been tested.
+
+### M04 — Finance engine
+
+M04 implements BR17–BR22: operating expenses are accrued once at day close using the day's event snapshot and active energy-upgrade ID, available cash settles liabilities without going negative, and immutable DailySummary records reconcile sales, purchases, payments, inventory, cash, liabilities, net assets, P&L, and cash flow. Sale receipts continue to pay existing liabilities before the close settlement. `npm.cmd test` passed **39/39 tests** on 2027-01-01, including the 32 M01–M03 regressions and seven finance/migration cases. Coverage includes AC10, AC12, AC21, AC36, AC45, and REC01–REC10 checks in the finance engine and save validation.
+
+The verified fixed-seed reference run (buy 10 of each product, then open on Normal Day) reports revenue ฿1,720, COGS ฿1,075, gross profit ฿645, operating expenses ฿80, operating profit ฿565, closing cash ฿4,340, inventory value ฿1,225, outstanding expenses ฿0, net assets ฿5,565, and ROI 11.30%.
+
+**M03 save compatibility:** schema v1 saves are migrated without changing existing balances or transaction history. Completed pre-cutover days remain legacy and are excluded from complete P&L and whole-run ROI; a save in planning begins M04 on that unplayed day, while a save already in closing begins M04 the next day. The Finance UI discloses the gap. Migration is persisted before play continues.
+
+Manual check: run `npm.cmd run dev`, click **New game**, buy 10 of each product, and open the shop. Compare the Finance P&L, cash flow, assets/liabilities, transaction history, and trend table to the reference totals above. Refresh and verify the DailySummary and payment history do not duplicate; advance to Day 2, close it, and verify one new summary appears. For insufficient cash, start with cash below ฿80 before closing and verify cash stays at zero while the remainder becomes an outstanding expense. For Maintenance Issue, verify the expense is ฿230 (฿80 base + ฿150 event) and is paid or recorded as a liability according to available cash.
 
 ## Known limitations and design decisions
 

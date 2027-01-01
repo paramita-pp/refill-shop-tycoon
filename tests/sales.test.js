@@ -42,6 +42,7 @@ function createStockedState(seed, quantity = 1) {
     openingValue += inventoryValue;
   }
   state.days[0].openingInventoryValue = openingValue;
+  state.initialCapital += openingValue;
   return state;
 }
 
@@ -242,11 +243,27 @@ test("BR15/BR18: sale receipts settle prior outstanding expenses without negativ
   state.days[0].openingOutstanding = 5000;
   const result = simulateDailySales(state);
   assert.equal(result.ok, true);
-  const paid = result.state.expensePayments.reduce((sum, payment) => sum + payment.amount, 0);
+  const receiptPaid = result.state.expensePayments
+    .filter((payment) => payment.day === 1 && payment.source === "sale_receipt")
+    .reduce((sum, payment) => sum + payment.amount, 0);
+  const closePaid = result.state.expensePayments
+    .filter((payment) => payment.day === 1 && payment.source === "day_close")
+    .reduce((sum, payment) => sum + payment.amount, 0);
+  const paid = receiptPaid + closePaid;
   assert.ok(paid > 0);
-  assert.equal(paid, Math.min(5000, result.metrics.revenue));
+  assert.equal(receiptPaid, Math.min(5000, result.metrics.revenue));
+  assert.equal(
+    closePaid,
+    Math.min(
+      Math.max(0, result.metrics.revenue - receiptPaid),
+      result.state.dailySummaries[0].operatingExpenses
+    )
+  );
   assert.equal(result.state.shop.cash, result.metrics.revenue - paid);
-  assert.equal(result.state.shop.outstandingExpenses, 5000 - paid);
+  assert.equal(
+    result.state.shop.outstandingExpenses,
+    5000 + result.state.dailySummaries[0].operatingExpenses - paid
+  );
   assert.ok(result.state.shop.cash >= 0);
 });
 

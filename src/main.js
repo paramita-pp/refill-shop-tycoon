@@ -12,6 +12,7 @@ import {
 import { advanceToNextDay, createInitialGameState } from "./state/game-state.js";
 import { loadSnapshot, resetGame, saveSnapshot } from "./state/save-manager.js";
 import { simulateDailySales } from "./engine/sales-engine.js";
+import { getFinanceReport } from "./engine/finance-engine.js";
 
 const storage = window.localStorage;
 const productList = document.querySelector("#product-list");
@@ -19,6 +20,16 @@ const purchaseHistory = document.querySelector("#purchase-history");
 const visitHistory = document.querySelector("#visit-history");
 const salesHistory = document.querySelector("#sales-history");
 const salesByProduct = document.querySelector("#sales-by-product");
+const financeElements = {
+  notice: document.querySelector("#finance-notice"),
+  dailyPnl: document.querySelector("#finance-daily-pnl"),
+  cumulativePnl: document.querySelector("#finance-cumulative-pnl"),
+  dailyCashFlow: document.querySelector("#finance-daily-cash-flow"),
+  cumulativeCashFlow: document.querySelector("#finance-cumulative-cash-flow"),
+  balanceSheet: document.querySelector("#finance-balance-sheet"),
+  trend: document.querySelector("#finance-trend"),
+  transactions: document.querySelector("#finance-transactions")
+};
 const status = document.querySelector("#app-status");
 const validationMessage = document.querySelector("#validation-message");
 const phaseMessage = document.querySelector("#phase-message");
@@ -289,6 +300,146 @@ function renderSalesHistory() {
   }
 }
 
+function renderFinanceList(container, entries) {
+  container.replaceChildren();
+  for (const [label, value] of entries) {
+    const wrapper = document.createElement("div");
+    const term = document.createElement("dt");
+    const detail = document.createElement("dd");
+    term.textContent = label;
+    detail.textContent = value;
+    wrapper.append(term, detail);
+    container.append(wrapper);
+  }
+}
+
+function renderFinanceHistory(report) {
+  financeElements.trend.replaceChildren();
+  if (report.summaries.length === 0) {
+    appendEmptyRow(financeElements.trend, 6, "No M04 daily finance summaries recorded.");
+  } else {
+    for (const summary of report.summaries) {
+      const row = document.createElement("tr");
+      const values = [
+        summary.day,
+        formatBaht(summary.revenue),
+        formatBaht(summary.grossProfit),
+        formatBaht(summary.operatingExpenses),
+        formatBaht(summary.operatingProfit),
+        formatBaht(summary.closingCash)
+      ];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        row.append(cell);
+      }
+      financeElements.trend.append(row);
+    }
+  }
+
+  financeElements.transactions.replaceChildren();
+  const entries = [
+    ...(state.purchases || []).map((purchase) => ({
+      day: purchase.day,
+      type: "Purchase",
+      detail: `${getProductLabel(purchase.productId)} × ${purchase.quantity}`,
+      amount: -purchase.purchaseCost,
+      order: 0
+    })),
+    ...(state.sales || []).map((sale) => ({
+      day: sale.day,
+      type: "Sale revenue",
+      detail: `${getProductLabel(sale.productId)} × ${sale.quantity}`,
+      amount: sale.revenue,
+      order: 1
+    })),
+    ...(state.expensePayments || []).map((payment) => ({
+      day: payment.day,
+      type: payment.source === "sale_receipt" ? "Expense payment · sale receipt" : "Expense payment · day close",
+      detail: payment.visitId || "Operating expenses",
+      amount: -payment.amount,
+      order: 2
+    }))
+  ].sort((a, b) => a.day - b.day || a.order - b.order);
+
+  if (entries.length === 0) {
+    appendEmptyRow(financeElements.transactions, 4, "No financial transactions recorded.");
+    return;
+  }
+  for (const entry of entries) {
+    const row = document.createElement("tr");
+    const amount = `${entry.amount < 0 ? "−" : "+"}${formatBaht(Math.abs(entry.amount))}`;
+    for (const value of [entry.day, entry.type, entry.detail, amount]) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    financeElements.transactions.append(row);
+  }
+}
+
+function renderFinance() {
+  const report = state ? getFinanceReport(state) : null;
+  const daily = state?.dailySummaries.find((summary) => summary.day === state.shop.currentDay) || null;
+  if (!state || !report) {
+    financeElements.notice.textContent = "Initialize a game to view financial statements.";
+    renderFinanceList(financeElements.dailyPnl, [["Status", "—"]]);
+    renderFinanceList(financeElements.cumulativePnl, [["Status", "—"]]);
+    renderFinanceList(financeElements.dailyCashFlow, [["Status", "—"]]);
+    renderFinanceList(financeElements.cumulativeCashFlow, [["Status", "—"]]);
+    renderFinanceList(financeElements.balanceSheet, [["Status", "—"]]);
+    financeElements.trend.replaceChildren();
+    financeElements.transactions.replaceChildren();
+    return;
+  }
+
+  financeElements.notice.textContent = report.historyComplete
+    ? "Financial history is complete from Day 1."
+    : `This M03 save is preserved as legacy through Day ${report.financeStartDay - 1}. Finance tracking starts on Day ${report.financeStartDay}; earlier P&L and whole-run ROI are unavailable.`;
+
+  const pnlEntries = (summary) => summary
+    ? [
+      ["Revenue", formatBaht(summary.revenue)],
+      ["COGS", `−${formatBaht(summary.cogs)}`],
+      ["Gross profit", formatBaht(summary.grossProfit)],
+      ["Gross margin", formatRate(summary.grossMargin)],
+      ["Operating expenses", `−${formatBaht(summary.operatingExpenses)}`],
+      ["Operating profit", formatBaht(summary.operatingProfit)]
+    ]
+    : [["Status", "No M04 close recorded for this day."]];
+  renderFinanceList(financeElements.dailyPnl, pnlEntries(daily));
+  renderFinanceList(financeElements.cumulativePnl, [
+    ["Revenue", formatBaht(report.revenue)],
+    ["COGS", `−${formatBaht(report.cogs)}`],
+    ["Gross profit", formatBaht(report.grossProfit)],
+    ["Gross margin", formatRate(report.grossMargin)],
+    ["Operating expenses", `−${formatBaht(report.operatingExpenses)}`],
+    ["Operating profit", formatBaht(report.operatingProfit)]
+  ]);
+  renderFinanceList(financeElements.dailyCashFlow, daily
+    ? [
+      ["Opening cash", formatBaht(daily.openingCash)],
+      ["Cash inflow", `+${formatBaht(daily.cashInflow)}`],
+      ["Cash outflow", `−${formatBaht(daily.cashOutflow)}`],
+      ["Closing cash", formatBaht(daily.closingCash)]
+    ]
+    : [["Status", "No M04 close recorded for this day."]]);
+  renderFinanceList(financeElements.cumulativeCashFlow, [
+    ["Sales cash inflow", `+${formatBaht(report.cashInflow)}`],
+    ["Total cash outflow", `−${formatBaht(report.cashOutflow)}`],
+    ["Net cash flow", formatBaht(report.cashInflow - report.cashOutflow)]
+  ]);
+  renderFinanceList(financeElements.balanceSheet, [
+    ["Cash", formatBaht(report.cash)],
+    ["Inventory value", formatBaht(report.inventoryValue)],
+    ["Upgrade book value", formatBaht(report.upgradeBookValue)],
+    ["Outstanding expenses", formatBaht(report.outstandingExpenses)],
+    ["Net assets", formatBaht(report.netAssets)],
+    ["ROI", report.roi === null ? "N/A — legacy financial history is incomplete" : formatRate(report.roi)]
+  ]);
+  renderFinanceHistory(report);
+}
+
 function render() {
   const inventoryTotals = state ? getInventoryTotals(state) : { quantity: 0, inventoryValue: 0 };
   stateElements.day.textContent = state ? `${state.shop.currentDay} / 30` : "—";
@@ -305,6 +456,7 @@ function render() {
   renderSalesResults();
   renderVisitHistory();
   renderSalesHistory();
+  renderFinance();
   openShopButton.disabled = !state || state.shop.phase !== "planning";
   nextDayButton.disabled = !state || state.shop.phase !== "closing";
 
@@ -432,7 +584,9 @@ function getProductLabel(productId) {
 const loaded = loadSnapshot(storage);
 if (loaded.ok) {
   state = loaded.state;
-  status.textContent = `Saved game restored: Day ${state.shop.currentDay}, ${state.shop.phase}.`;
+  status.textContent = loaded.migrated
+    ? `Legacy M03 save migrated. Finance starts on Day ${state.financeStartDay}; prior balances and transactions were preserved.`
+    : `Saved game restored: Day ${state.shop.currentDay}, ${state.shop.phase}.`;
 } else if (loaded.error === "No save found.") {
   status.textContent = "M03 customer and sales simulation is ready. Initialize a game to begin.";
 } else {

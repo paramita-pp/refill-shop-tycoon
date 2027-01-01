@@ -3,9 +3,221 @@ import products from "../config/products.json" with { type: "json" };
 import customers from "../config/customers.json" with { type: "json" };
 import events from "../config/events.json" with { type: "json" };
 import { VALID_PHASES } from "./game-state.js";
+import { getDailyOperatingExpense } from "../engine/finance-engine.js";
 
 export const SAVE_KEY = "refill-shop-tycoon.save";
 export const SAVE_FORMAT = "refill-shop-tycoon";
+const LEGACY_SCHEMA_VERSION = 1;
+
+function isSafeNonnegativeInteger(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function sumSafe(entries, selectValue) {
+  let total = 0;
+  for (const entry of entries) {
+    const value = selectValue(entry);
+    if (!isSafeNonnegativeInteger(value) || !Number.isSafeInteger(total + value)) {
+      return null;
+    }
+    total += value;
+  }
+  return total;
+}
+
+function validateFinanceHistory(state, shop, days) {
+  const { financeStartDay, dailySummaries, initialCapital } = state;
+  if (
+    !Number.isInteger(financeStartDay) ||
+    financeStartDay < 1 ||
+    financeStartDay > gameConfig.durationDays + 1 ||
+    financeStartDay > shop.currentDay + 1 ||
+    !Number.isSafeInteger(initialCapital) ||
+    initialCapital <= 0 ||
+    !Array.isArray(dailySummaries)
+  ) {
+    return { ok: false, error: "Save contains invalid finance history metadata." };
+  }
+
+  const expectedDays = days
+    .filter((day) => day.day >= financeStartDay && ["closed", "finalized"].includes(day.status))
+    .map((day) => day.day);
+  const summariesByDay = new Map();
+  for (const summary of dailySummaries) {
+    if (
+      !summary ||
+      summary.sessionId !== state.sessionId ||
+      !Number.isInteger(summary.day) ||
+      summary.day < financeStartDay ||
+      summary.day > shop.currentDay ||
+      summariesByDay.has(summary.day)
+    ) {
+      return { ok: false, error: "Save contains an invalid daily financial summary." };
+    }
+    const day = days[summary.day - 1];
+    if (!day || !["closed", "finalized"].includes(day.status)) {
+      return { ok: false, error: "Save contains a financial summary for an unclosed day." };
+    }
+    const nonnegativeFields = [
+      "openingCash", "closingCash", "openingOutstanding", "outstandingExpenses",
+      "purchaseCost", "revenue", "cogs", "operatingExpenses", "expensesPaid",
+      "cashInflow", "cashOutflow", "upgradeCost", "openingInventoryValue",
+      "inventoryValue", "upgradeBookValue", "visitors", "buyingCustomers",
+      "stockoutVisits", "unitsSold", "unmetRequestedUnits", "wasteSavedGrams"
+    ];
+    if (nonnegativeFields.some((field) => !isSafeNonnegativeInteger(summary[field])) ||
+      !Number.isSafeInteger(summary.grossProfit) ||
+      !Number.isSafeInteger(summary.operatingProfit) ||
+      !Number.isSafeInteger(summary.netAssets) ||
+      !Number.isInteger(summary.closingReputation) ||
+      summary.closingReputation < 0 ||
+      summary.closingReputation > 100 ||
+      !(summary.grossMargin === null || Number.isFinite(summary.grossMargin)) ||
+      !(summary.conversionRate === null || Number.isFinite(summary.conversionRate)) ||
+      !(summary.stockoutRate === null || Number.isFinite(summary.stockoutRate)) ||
+      !(summary.roi === null || Number.isFinite(summary.roi))
+    ) {
+      return { ok: false, error: "Save contains invalid financial summary values." };
+    }
+    const daySales = state.sales.filter((sale) => sale.day === summary.day);
+    const dayPurchases = state.purchases.filter((purchase) => purchase.day === summary.day);
+    const dayPayments = state.expensePayments.filter((payment) => payment.day === summary.day);
+    const dayVisits = state.visits.filter((visit) => visit.day === summary.day);
+    const revenue = sumSafe(daySales, (sale) => sale.revenue);
+    const cogs = sumSafe(daySales, (sale) => sale.cogs);
+    const purchaseCost = sumSafe(dayPurchases, (purchase) => purchase.purchaseCost);
+    const expensesPaid = sumSafe(dayPayments, (payment) => payment.amount);
+    const openingInventoryValue = sumSafe(
+      products.map((product) => day.openingInventory?.[product.productId]),
+      (item) => item?.inventoryValue
+    );
+    const nextDay = days[summary.day];
+    const closingBalances = products.map((product) => {
+      const item = nextDay
+        ? nextDay.openingInventory?.[product.productId]
+        : state.inventory[product.productId];
+      return {
+        quantity: nextDay
+          ? item?.quantity
+          : item?.quantityOnHand,
+        inventoryValue: item?.inventoryValue
+      };
+    });
+    const inventoryValue = sumSafe(closingBalances, (item) => item?.inventoryValue);
+    const unmetRequestedUnits = sumSafe(dayVisits, (visit) => visit.unmetRequestedUnits);
+    const stockoutVisits = dayVisits.filter((visit) => visit.outcome === "stockout").length;
+    const operatingExpenses = getDailyOperatingExpense(day);
+    let productInventoryReconciles = true;
+    for (const product of products) {
+      const opening = day.openingInventory?.[product.productId];
+      const closing = closingBalances[products.indexOf(product)];
+      const productPurchases = dayPurchases.filter((entry) => entry.productId === product.productId);
+      const productSales = daySales.filter((entry) => entry.productId === product.productId);
+      const quantityPurchased = sumSafe(productPurchases, (entry) => entry.quantity);
+      const valuePurchased = sumSafe(productPurchases, (entry) => entry.purchaseCost);
+      const quantitySold = sumSafe(productSales, (entry) => entry.quantity);
+      const costSold = sumSafe(productSales, (entry) => entry.cogs);
+      if (
+        quantityPurchased === null ||
+        valuePurchased === null ||
+        quantitySold === null ||
+        costSold === null ||
+        !opening ||
+        opening.quantity + quantityPurchased - quantitySold !== closing.quantity ||
+        opening.inventoryValue + valuePurchased - costSold !== closing.inventoryValue
+      ) {
+        productInventoryReconciles = false;
+        break;
+      }
+    }
+    if (
+      revenue === null ||
+      cogs === null ||
+      purchaseCost === null ||
+      expensesPaid === null ||
+      openingInventoryValue === null ||
+      summary.revenue !== revenue ||
+      summary.cogs !== cogs ||
+      summary.purchaseCost !== purchaseCost ||
+      summary.expensesPaid !== expensesPaid ||
+      summary.openingCash !== day.openingCash ||
+      summary.openingOutstanding !== day.openingOutstanding ||
+      summary.openingInventoryValue !== openingInventoryValue ||
+      summary.operatingExpenses !== operatingExpenses ||
+      summary.operatingExpenses === null ||
+      summary.inventoryValue !== inventoryValue ||
+      !productInventoryReconciles ||
+      summary.grossProfit !== revenue - cogs ||
+      summary.operatingProfit !== summary.grossProfit - summary.operatingExpenses ||
+      summary.cashInflow !== revenue ||
+      summary.cashOutflow !== purchaseCost + expensesPaid + summary.upgradeCost ||
+      summary.openingInventoryValue + purchaseCost - cogs !== summary.inventoryValue ||
+      summary.openingCash + summary.cashInflow - summary.cashOutflow !== summary.closingCash ||
+      summary.openingOutstanding + summary.operatingExpenses - expensesPaid !== summary.outstandingExpenses ||
+      summary.netAssets !== summary.closingCash + summary.inventoryValue +
+        summary.upgradeBookValue - summary.outstandingExpenses ||
+      (summary.grossMargin === null) !== (revenue === 0) ||
+      (summary.grossMargin !== null && Math.abs(summary.grossMargin - (revenue === 0 ? 0 : (revenue - cogs) / revenue)) > 1e-12) ||
+      summary.visitors !== (day.visitorCount ?? 0) ||
+      summary.buyingCustomers !== daySales.length ||
+      summary.stockoutVisits !== stockoutVisits ||
+      summary.unitsSold !== sumSafe(daySales, (sale) => sale.quantity) ||
+      summary.wasteSavedGrams !== sumSafe(daySales, (sale) => sale.wasteSavedGrams) ||
+      summary.unmetRequestedUnits !== unmetRequestedUnits ||
+      summary.conversionRate !== (summary.visitors === 0 ? null : summary.buyingCustomers / summary.visitors) ||
+      summary.stockoutRate !== (summary.visitors === 0 ? null : stockoutVisits / summary.visitors)
+    ) {
+      return { ok: false, error: "Save financial summary does not reconcile with its ledger." };
+    }
+    const expectedRoi = financeStartDay === 1
+      ? (summary.netAssets - initialCapital) / initialCapital
+      : null;
+    if (
+      (expectedRoi === null && summary.roi !== null) ||
+      (expectedRoi !== null && (summary.roi === null || Math.abs(summary.roi - expectedRoi) > 1e-12))
+    ) {
+      return { ok: false, error: "Save contains an inconsistent financial ROI." };
+    }
+    summariesByDay.set(summary.day, summary);
+  }
+  if (
+    expectedDays.length !== summariesByDay.size ||
+    expectedDays.some((day) => !summariesByDay.has(day))
+  ) {
+    return { ok: false, error: "Save is missing a completed day's financial summary." };
+  }
+  if (financeStartDay === 1) {
+    let cumulativeOperatingProfit = 0;
+    for (const dayNumber of expectedDays) {
+      const summary = summariesByDay.get(dayNumber);
+      cumulativeOperatingProfit += summary.operatingProfit;
+      if (
+        !Number.isSafeInteger(cumulativeOperatingProfit) ||
+        !Number.isSafeInteger(initialCapital + cumulativeOperatingProfit) ||
+        summary.netAssets !== initialCapital + cumulativeOperatingProfit
+      ) {
+        return { ok: false, error: "Save net assets do not reconcile with cumulative operating profit." };
+      }
+    }
+  }
+
+  const currentDaySummary = summariesByDay.get(shop.currentDay);
+  const currentInventoryValue = sumSafe(
+    products.map((product) => state.inventory[product.productId]),
+    (item) => item?.inventoryValue
+  );
+  if (
+    currentDaySummary &&
+    (shop.phase === "closing" || shop.phase === "finished") &&
+    (currentDaySummary.closingCash !== shop.cash ||
+      currentDaySummary.outstandingExpenses !== shop.outstandingExpenses ||
+      currentDaySummary.closingReputation !== shop.reputation ||
+      currentDaySummary.inventoryValue !== currentInventoryValue)
+  ) {
+    return { ok: false, error: "Current balances do not match the latest financial summary." };
+  }
+  return { ok: true };
+}
 
 export function serializeSnapshot(state) {
   return JSON.stringify({
@@ -24,7 +236,8 @@ export function validateSnapshot(snapshot) {
   if (snapshot.format !== SAVE_FORMAT) {
     return { ok: false, error: "Unsupported save format." };
   }
-  if (snapshot.schemaVersion !== gameConfig.schemaVersion) {
+  const isLegacySchema = snapshot.schemaVersion === LEGACY_SCHEMA_VERSION;
+  if (!isLegacySchema && snapshot.schemaVersion !== gameConfig.schemaVersion) {
     return { ok: false, error: "Unsupported save schema version." };
   }
   if (snapshot.configVersion !== gameConfig.configVersion) {
@@ -82,7 +295,24 @@ export function validateSnapshot(snapshot) {
         day.sessionId !== snapshot.state.sessionId ||
         !["planning", "closed", "finalized"].includes(day.status) ||
         !event ||
-        !day.eventApplied
+        !day.eventApplied ||
+        !day.openingInventory ||
+        typeof day.openingInventory !== "object" ||
+        Object.keys(day.openingInventory).length !== products.length ||
+        products.some((product) => {
+          const item = day.openingInventory[product.productId];
+          return !item ||
+            !Number.isSafeInteger(item.quantity) ||
+            item.quantity < 0 ||
+            !Number.isSafeInteger(item.inventoryValue) ||
+            item.inventoryValue < 0 ||
+            ((item.quantity === 0) !== (item.inventoryValue === 0));
+        }) ||
+        !isSafeNonnegativeInteger(day.openingInventoryValue) ||
+        day.openingInventoryValue !== products.reduce(
+          (sum, product) => sum + day.openingInventory[product.productId].inventoryValue,
+          0
+        )
       ) {
         return true;
       }
@@ -316,6 +546,16 @@ export function validateSnapshot(snapshot) {
     }
     paymentIds.add(payment.paymentId);
   }
+  if (isLegacySchema) {
+    if (snapshot.state.dailySummaries.length !== 0) {
+      return { ok: false, error: "Legacy finance summaries cannot be safely migrated." };
+    }
+    return { ok: true, state: snapshot.state };
+  }
+  const financeValidation = validateFinanceHistory(snapshot.state, shop, days);
+  if (!financeValidation.ok) {
+    return financeValidation;
+  }
   return { ok: true, state: snapshot.state };
 }
 
@@ -349,6 +589,35 @@ export function loadSnapshot(storage) {
     const validation = validateSnapshot(snapshot);
     if (!validation.ok) {
       return validation;
+    }
+    if (snapshot.schemaVersion === LEGACY_SCHEMA_VERSION) {
+      if (snapshot.state.shop.phase === "simulating") {
+        return { ok: false, error: "An interrupted legacy simulation cannot be migrated safely. Restart or recover the save manually." };
+      }
+      const state = JSON.parse(JSON.stringify(snapshot.state));
+      state.schemaVersion = gameConfig.schemaVersion;
+      state.financeStartDay = state.shop.phase === "planning"
+        ? state.shop.currentDay
+        : state.shop.currentDay + 1;
+      state.dailySummaries = [];
+      const migratedValidation = validateSnapshot({
+        ...snapshot,
+        schemaVersion: gameConfig.schemaVersion,
+        state
+      });
+      if (!migratedValidation.ok) {
+        return migratedValidation;
+      }
+      const saved = saveSnapshot(storage, state);
+      if (!saved.ok) {
+        return { ok: false, error: `Legacy save migration could not be saved: ${saved.error}` };
+      }
+      return {
+        ok: true,
+        snapshot: JSON.parse(serializeSnapshot(state)),
+        state,
+        migrated: true
+      };
     }
     return {
       ok: true,
