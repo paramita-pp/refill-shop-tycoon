@@ -2,6 +2,11 @@ import gameConfig from "../config/game-config.json" with { type: "json" };
 import products from "../config/products.json" with { type: "json" };
 import { snapshotEvent, drawDailyEvent } from "../engine/event-engine.js";
 import { closeDailyFinance } from "../engine/finance-engine.js";
+import {
+  getActiveUpgradeIds,
+  getOperatingCost,
+  getStorageCapacity
+} from "../engine/upgrade-engine.js";
 import { createSeededRng, restoreSeededRng } from "../engine/seeded-rng.js";
 
 export const VALID_PHASES = ["planning", "simulating", "closing", "finished"];
@@ -156,9 +161,16 @@ export function advanceToNextDay(state) {
   }
 
   const next = cloneState(state);
+  const completedDay = next.days[next.shop.currentDay - 1];
+  if (!completedDay || completedDay.day !== state.shop.currentDay || completedDay.status !== "closed") {
+    return { ok: false, error: "The current day is not ready to finalize." };
+  }
+  completedDay.status = "finalized";
   next.shop.currentDay += 1;
   next.shop.phase = "planning";
   next.shop.activeEventId = selectedEvent.event.eventId;
+  next.shop.storageCapacity = getStorageCapacity(next.ownedUpgrades, next.shop.currentDay);
+  next.shop.operatingCost = getOperatingCost(next.ownedUpgrades, next.shop.currentDay);
   next.shop.randomState.state = rng.state;
   next.updatedAt = new Date().toISOString();
   next.shop.revision += 1;
@@ -181,7 +193,7 @@ export function advanceToNextDay(state) {
     openingInventoryValue: Object.values(openingInventory).reduce((sum, item) => sum + item.inventoryValue, 0),
     openingInventory,
     openingReputation: next.shop.reputation,
-    activeUpgradeIds: [...next.ownedUpgrades.map((upgrade) => upgrade.upgradeId)],
+    activeUpgradeIds: getActiveUpgradeIds(next.ownedUpgrades, next.shop.currentDay),
     baseVisitors: null,
     visitorCount: null,
     eventApplied: snapshotEvent(selectedEvent.event)

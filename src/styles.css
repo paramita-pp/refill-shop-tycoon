@@ -205,6 +205,79 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+.event-panel,
+.final-score-panel {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #d8d8ca;
+  border-radius: 0.7rem;
+  background: #fff;
+}
+
+.event-panel h2 {
+  margin-bottom: 0.5rem;
+}
+
+.event-panel p {
+  margin: 0.45rem 0 0;
+}
+
+.upgrade-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.8rem;
+}
+
+.upgrade-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #d8d8ca;
+  border-radius: 0.7rem;
+  background: #fff;
+}
+
+.upgrade-card h3,
+.upgrade-card p {
+  margin: 0;
+}
+
+.upgrade-cost {
+  font-weight: 700;
+}
+
+.upgrade-status {
+  color: #59645d;
+}
+
+.upgrade-card button {
+  margin-top: auto;
+}
+
+.final-score-panel {
+  text-align: center;
+}
+
+.final-rank {
+  margin-bottom: 0.25rem;
+  color: #3c674b;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.final-score {
+  font-size: 1.5rem;
+}
+
+.final-upgrade-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
 .section-heading {
   margin: 1.6rem 0 0.9rem;
 }

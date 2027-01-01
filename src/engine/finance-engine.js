@@ -300,6 +300,40 @@ export function closeDailyFinance(state) {
   return { ok: true, state: next, summary };
 }
 
+export function includeUpgradePurchaseInSummary(state, purchaseCost) {
+  const index = state.dailySummaries.findIndex((summary) => summary.day === state.shop.currentDay);
+  if (index < 0) {
+    return { ok: false, error: "The current day has no financial summary to refresh." };
+  }
+  const summary = state.dailySummaries[index];
+  const cashOutflow = summary.cashOutflow + purchaseCost;
+  const upgradeCost = summary.upgradeCost + purchaseCost;
+  const netAssets = state.shop.cash +
+    summary.inventoryValue +
+    state.shop.upgradeBookValue -
+    state.shop.outstandingExpenses;
+  if (
+    !Number.isSafeInteger(cashOutflow) ||
+    !Number.isSafeInteger(upgradeCost) ||
+    !Number.isSafeInteger(netAssets)
+  ) {
+    return { ok: false, error: "Upgrade purchase exceeds the supported financial range." };
+  }
+  const refreshed = {
+    ...summary,
+    closingCash: state.shop.cash,
+    cashOutflow,
+    upgradeCost,
+    upgradeBookValue: state.shop.upgradeBookValue,
+    netAssets
+  };
+  if (state.financeStartDay === 1) {
+    refreshed.roi = (netAssets - state.initialCapital) / state.initialCapital;
+  }
+  state.dailySummaries[index] = refreshed;
+  return { ok: true, summary: refreshed };
+}
+
 export function getFinanceReport(state) {
   if (!state?.shop || !Array.isArray(state.dailySummaries)) {
     return null;
