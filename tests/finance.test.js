@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import products from "../src/config/products.json" with { type: "json" };
 import { getFinanceReport } from "../src/engine/finance-engine.js";
-import { purchaseInventory } from "../src/engine/inventory-engine.js";
+import { purchaseInventory, setSellingPrice } from "../src/engine/inventory-engine.js";
 import { advanceToNextDay, createInitialGameState } from "../src/state/game-state.js";
 import { loadSnapshot, SAVE_KEY, saveSnapshot, validateSnapshot } from "../src/state/save-manager.js";
 import { simulateDailySales } from "../src/engine/sales-engine.js";
@@ -19,7 +19,7 @@ function createMemoryStorage() {
   };
 }
 
-test("BR17-BR21 and REC01-REC08: the M03 reference day closes with reconciled finance", () => {
+test("UAT01/UAT07 / BR17-BR21 and REC01-REC08: reference finance and net assets reconcile", () => {
   let state = createInitialGameState({ seed: "m02-demo", sessionId: "finance-reference" });
   for (const product of products) {
     const purchased = purchaseInventory(state, product.productId, 10);
@@ -71,9 +71,13 @@ test("BR17-BR21 and REC01-REC08: the M03 reference day closes with reconciled fi
   assert.equal(report.cash, 434000);
   assert.equal(report.netAssets, 556500);
   assert.equal(report.roi, 0.113);
+  assert.equal(
+    report.cash + report.inventoryValue + report.upgradeBookValue - report.outstandingExpenses,
+    report.netAssets
+  );
 });
 
-test("AC12, AC21, AC45: insufficient cash records unpaid expenses without negative cash", () => {
+test("UAT03 / AC12, AC21, AC45: ฿30 cash pays partially and records ฿50 outstanding", () => {
   const state = createInitialGameState({ seed: "unpaid-expense", sessionId: "unpaid-expense" });
   state.shop.cash = 3000;
   state.days[0].openingCash = 3000;
@@ -86,7 +90,42 @@ test("AC12, AC21, AC45: insufficient cash records unpaid expenses without negati
   assert.equal(result.state.dailySummaries[0].grossMargin, null);
   assert.equal(result.state.dailySummaries[0].operatingProfit, -8000);
   assert.equal(result.state.dailySummaries[0].expensesPaid, 3000);
+  assert.deepEqual(
+    result.state.expensePayments.map(({ source, amount }) => ({ source, amount })),
+    [{ source: "day_close", amount: 3000 }]
+  );
   assert.ok(result.state.shop.cash >= 0);
+});
+
+test("UAT04 / BR15: a ฿70 receipt pays ฿50 old debt and leaves ฿20 before today's expense", () => {
+  let state = createInitialGameState({ seed: 0, sessionId: "uat04-settlement" });
+  state.inventory.P02 = { quantityOnHand: 1, inventoryValue: 4500, sellingPrice: 6500 };
+  state.days[0].openingInventory.P02 = { quantity: 1, inventoryValue: 4500 };
+  state.days[0].openingInventoryValue = 4500;
+  state.initialCapital += 4500;
+  const repriced = setSellingPrice(state, "P02", 70);
+  assert.equal(repriced.ok, true);
+  state = repriced.state;
+  state.shop.cash = 0;
+  state.shop.outstandingExpenses = 5000;
+  state.days[0].openingCash = 0;
+  state.days[0].openingOutstanding = 5000;
+
+  const result = simulateDailySales(state);
+  assert.equal(result.ok, true);
+  assert.equal(result.metrics.revenue, 7000);
+  assert.deepEqual(
+    result.state.expensePayments.map(({ source, amount }) => ({ source, amount })),
+    [
+      { source: "sale_receipt", amount: 5000 },
+      { source: "day_close", amount: 2000 }
+    ]
+  );
+  const cashBeforeCurrentExpense = state.days[0].openingCash + result.metrics.revenue -
+    result.state.expensePayments[0].amount;
+  assert.equal(cashBeforeCurrentExpense, 2000);
+  assert.equal(result.state.shop.cash, 0);
+  assert.equal(result.state.shop.outstandingExpenses, 6000);
 });
 
 test("AC36: energy savings and maintenance expense combine from day snapshots", () => {
@@ -101,7 +140,19 @@ test("AC36: energy savings and maintenance expense combine from day snapshots", 
   assert.equal(result.state.expensePayments.at(-1).amount, 20500);
 });
 
-test("BR18/BR22: closing finance is persisted exactly once across reload and day advance", () => {
+test("UAT08 / BR17: Maintenance Issue accrues the full ฿230 without an energy upgrade", () => {
+  const state = createInitialGameState({ seed: "uat08-maintenance", sessionId: "uat08-maintenance" });
+  state.days[0].eventApplied.extraOperatingExpense = 15000;
+
+  const result = simulateDailySales(state);
+  assert.equal(result.ok, true);
+  assert.equal(result.state.dailySummaries[0].operatingExpenses, 23000);
+  assert.equal(result.state.dailySummaries[0].expensesPaid, 23000);
+  assert.equal(result.state.expensePayments.at(-1).amount, 23000);
+  assert.equal(result.state.shop.cash, 477000);
+});
+
+test("UAT05/UAT10 / BR18/BR22: duplicate close is rejected and finance persists exactly once", () => {
   const state = createInitialGameState({ seed: "finance-persistence", sessionId: "finance-persistence" });
   const closed = simulateDailySales(state);
   assert.equal(closed.ok, true);
@@ -167,6 +218,59 @@ test("M03 schema migration preserves completed balances and starts finance on th
   assert.equal(firstM04Close.state.dailySummaries[0].roi, null);
 });
 
+test("UAT09: M03 purchase and sales history migrate without retroactive expenses", () => {
+  let state = createInitialGameState({ seed: "m02-demo", sessionId: "uat09-legacy" });
+  for (const product of products) {
+    const purchased = purchaseInventory(state, product.productId, 10);
+    assert.equal(purchased.ok, true);
+    state = purchased.state;
+  }
+  const closed = simulateDailySales(state);
+  assert.equal(closed.ok, true);
+
+  const legacyState = structuredClone(closed.state);
+  legacyState.shop.cash += legacyState.dailySummaries[0].operatingExpenses;
+  legacyState.expensePayments = legacyState.expensePayments.filter((payment) => payment.source !== "day_close");
+  legacyState.dailySummaries = [];
+  legacyState.schemaVersion = 1;
+  delete legacyState.financeStartDay;
+  const preservedHistory = {
+    purchases: structuredClone(legacyState.purchases),
+    visits: structuredClone(legacyState.visits),
+    sales: structuredClone(legacyState.sales),
+    expensePayments: structuredClone(legacyState.expensePayments)
+  };
+  const legacySnapshot = JSON.stringify({
+    format: "refill-shop-tycoon",
+    configVersion: legacyState.configVersion,
+    schemaVersion: 1,
+    savedAt: "2027-01-01T00:00:00.000Z",
+    state: legacyState
+  });
+  const storage = createMemoryStorage();
+  storage.setItem(SAVE_KEY, legacySnapshot);
+
+  const migrated = loadSnapshot(storage);
+  assert.equal(migrated.ok, true);
+  assert.equal(migrated.migrated, true);
+  assert.equal(migrated.state.financeStartDay, 2);
+  assert.equal(migrated.state.shop.cash, 442000);
+  assert.equal(migrated.state.shop.outstandingExpenses, 0);
+  assert.equal(migrated.state.dailySummaries.length, 0);
+  assert.deepEqual(
+    {
+      purchases: migrated.state.purchases,
+      visits: migrated.state.visits,
+      sales: migrated.state.sales,
+      expensePayments: migrated.state.expensePayments
+    },
+    preservedHistory
+  );
+  assert.equal(migrated.state.sales.length, 16);
+  assert.equal(migrated.state.purchases.length, 6);
+  assert.equal(migrated.state.days[0].status, "closed");
+});
+
 test("legacy migration failure leaves the original saved snapshot untouched", () => {
   const legacy = createInitialGameState({ seed: "legacy-failure", sessionId: "legacy-failure" });
   legacy.schemaVersion = 1;
@@ -191,7 +295,7 @@ test("legacy migration failure leaves the original saved snapshot untouched", ()
   assert.equal(storage.getItem(SAVE_KEY), original);
 });
 
-test("REC10: cumulative finance totals equal daily summaries and latest balances", () => {
+test("UAT06 / REC10: cumulative totals sum daily results and use the latest balances", () => {
   let state = createInitialGameState({ seed: "finance-cumulative", sessionId: "finance-cumulative" });
   const rice = purchaseInventory(state, "P01", 10);
   assert.equal(rice.ok, true);
@@ -205,6 +309,7 @@ test("REC10: cumulative finance totals equal daily summaries and latest balances
 
   const report = getFinanceReport(dayTwo.state);
   const summaries = dayTwo.state.dailySummaries;
+  assert.equal(summaries.length, 2);
   assert.equal(report.revenue, summaries.reduce((sum, summary) => sum + summary.revenue, 0));
   assert.equal(report.cogs, summaries.reduce((sum, summary) => sum + summary.cogs, 0));
   assert.equal(report.operatingExpenses, summaries.reduce((sum, summary) => sum + summary.operatingExpenses, 0));
