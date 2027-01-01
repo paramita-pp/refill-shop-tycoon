@@ -1,53 +1,176 @@
-# Refill Shop Tycoon
+# Refill Shop Business Simulator — Portfolio Edition
 
-A cozy, turn-based browser game about running a small refill shop, balancing business performance with estimated packaging waste avoided.
+A 30-day browser simulation of a neighborhood refill shop. Plan stock and prices, respond to daily events, serve customers, invest in upgrades, and reconcile the shop's financial and sustainability results.
 
-## Project status
+> **Portfolio baseline:** [`v0.6.1-portfolio-baseline`](https://github.com/paramita-pp/refill-shop-tycoon/tree/v0.6.1-portfolio-baseline), commit `26055cf`. This is a fixed, approved 30-day edition; later gameplay work is not included.
 
-M01–M05 are merged into `main`. M06 — UI/UX & Artwork — is implemented on `feature/m06-ui-ux-artwork` and awaiting owner review. M07 balancing and M08 release have not started. V1 is not yet broadly playtested or ready for public release.
+**Live demo:** GitHub Pages is not enabled or deployed yet. The candidate URL is [https://paramita-pp.github.io/refill-shop-tycoon/](https://paramita-pp.github.io/refill-shop-tycoon/) and is **not live or verified**. Deployment is prepared as a manual workflow pinned to the portfolio baseline and requires owner approval and a GitHub Pages setting change.
 
-The current branch provides five responsive game views, original temporary vector illustrations, Quick Restock, filtered transaction history, finance visualizations, daily results, and the final report. The vanilla JavaScript simulation, save system, and approved economic parameters remain unchanged.
+## Project overview
 
-| Attribute | Current direction |
+Little Refill turns small-shop operations into a deterministic, turn-based business simulation. Each day, players make inventory and pricing decisions, then see how seeded customer demand, product availability, pricing, events, and expenses affect sales, cash, profit, reputation, and estimated packaging avoided. A 30-day report summarizes the run.
+
+The project demonstrates end-to-end business simulation, data modeling, analytics engineering, and AI-assisted product development. Its economy and sustainability values are fictional gameplay parameters, not real supplier, market, or environmental measurements.
+
+### Screenshots
+
+The images show the same fixed-seed reference scenario after Day 1: buy 10 units of each product and open on Normal Day.
+
+| Desktop — 1440 px | Mobile — 390 px |
 |---|---|
-| Platform | Desktop and mobile browsers |
-| Game length | 30 simulated days; target 15–30 minutes per run |
-| Language | English |
-| Stack | HTML, CSS, vanilla JavaScript, browser localStorage; no backend |
+| ![Little Refill desktop shop dashboard](docs/screenshots/shop-desktop.png) | ![Little Refill mobile shop dashboard](docs/screenshots/shop-mobile.png) |
+
+### What the simulation includes
+
+- 30 daily planning and closing cycles, seeded random events, and a persisted event revealed before planning.
+- Six refill products, supplier purchasing, weighted-average inventory costing, customer visits and sales.
+- Three customer segments, price-sensitive demand, stockouts, reputation, and estimated packaging avoided.
+- Daily operating expenses, outstanding liabilities, four one-time capitalized upgrades, and a final report with score and achievement.
+- Five responsive views: Shop, Inventory & Pricing, Finance, Upgrades, and History.
+- Atomic Quick Restock preview, charts derived from saved financial summaries, and filtered/paginated transaction history.
+- Browser save/restore and confirmed reset using `localStorage`; no account, backend, paid service, or external runtime dependency.
+
+## System architecture
+
+The browser UI delegates decisions to validated game operations. Deterministic simulation and finance calculations use versioned configuration and saved random state; committed state and transaction history are stored together in the browser.
+
+```mermaid
+flowchart LR
+    Player --> UI["Vanilla JS interface"]
+    UI --> Actions["Validated game actions"]
+    Config["Versioned master data"] --> Actions
+    Actions --> Inventory["Inventory and pricing"]
+    Actions --> Simulation["Seeded events and sales"]
+    Actions --> Finance["Finance and scoring"]
+    Inventory --> State["Game state and transaction ledgers"]
+    Simulation --> State
+    Finance --> State
+    State --> Save["Versioned localStorage snapshot"]
+    State --> Views["Daily results, finance, history, final report"]
+    Views --> UI
+```
+
+### Data model and transaction flow
+
+The game stores one session, current shop and inventory state, a day snapshot for each played day, and append-only records for successful stock purchases, customer visits, sales, expense settlements, and upgrades. A daily summary aggregates a completed day; it remains refreshable for a closing-phase upgrade and is finalized when the player advances. Master products, customer segments, events, upgrades, and economic configuration are versioned and treated as the source for new runs.
+
+```mermaid
+flowchart TD
+    Open["Opening balances and persisted event"] --> Plan["Validated stock and price decisions"]
+    Plan --> Purchase["Purchase transactions"]
+    Plan --> Visit["Seeded customer visits"]
+    Visit --> Sale["Sales and allocated COGS"]
+    Sale --> Settle["Settle existing expenses from receipts"]
+    Purchase --> Close["Day-close expense accrual and settlement"]
+    Settle --> Close
+    Close --> Summary["Daily summary and reconciliation"]
+    Summary --> Upgrade["Optional capitalized upgrade (Days 1–29)"]
+    Upgrade --> Next["Next day snapshot and persisted RNG state"]
+    Summary -->|Day 30| Report["Final report and score"]
+```
+
+The relational contracts and persisted field semantics are documented in the [data dictionary](docs/data-dictionary.md); the detailed account and inventory invariants are in [test cases](docs/test-cases.md).
+
+## Business rules and metric definitions
+
+The [business rules](docs/business-rules.md) are normative. In brief:
+
+| Measure | Definition |
+|---|---|
+| Revenue | Sum of completed sale receipts; prices and quantities are snapshotted on each sale. |
+| COGS | Cost allocated to sold inventory using weighted-average inventory value and the approved satang rounding rule. |
+| Gross profit / margin | Revenue − COGS; gross profit ÷ revenue. Margin is N/A when revenue is zero. |
+| Operating profit | Gross profit − operating expenses incurred. Expenses are recognized in full at close, even if unpaid. |
+| Available cash | Opening cash + sales revenue − stock purchases − actual expense payments − upgrade purchases. |
+| Inventory value | Remaining inventory carrying value after purchases and allocated COGS. |
+| Outstanding expenses | Opening liability + expenses incurred − payments; purchases/upgrades are blocked while a liability remains. |
+| Net assets | Cash + inventory value + capitalized upgrade book value − outstanding expenses. With complete financial history, reconciles to initial capital + cumulative operating profit. |
+| ROI | (Net assets − initial capital) ÷ initial capital. Legacy saves with incomplete historical finance do not receive a validated whole-run score. |
+| Packaging avoided | Estimated grams per unit × units sold. This is a game estimate, not measured environmental impact. |
+| Final score | Approved weighted score for ROI, estimated packaging avoided, reputation, and purchased upgrades, rounded and ranked at documented thresholds. It is not a real-business performance measure. |
+
+**Accounting and data quality:** daily and whole-run checks reconcile inventory quantities and value, cash, expense liabilities, profit, visit/sale counts, packaging estimates, assets, and cumulative metrics. Upgrade purchases are capital expenditure rather than operating expense. See REC01–REC10 in the [acceptance and test cases](docs/test-cases.md).
+
+## Testing and verification
+
+The portfolio baseline has **56 automated regression tests** using Node's built-in test runner. Coverage includes seeded repeatability, phase and save/restore behavior, event persistence, inventory and pricing validation, finance and liability settlement, score boundaries, atomic Quick Restock, navigation/history models, and reconciliation invariants. `npm.cmd test` is the full suite.
+
+The reference browser scenario shown above produced Day 1 revenue of ฿1,720, COGS of ฿1,075, gross profit of ฿645, operating expenses of ฿80, operating profit of ฿565, closing cash of ฿4,340, inventory value of ฿1,225, and net assets of ฿5,565. It is a deterministic functional example, not evidence that the game economy is balanced.
+
+Portfolio-preparation browser checks used a local static test server mounted at the GitHub Pages-style `/refill-shop-tycoon/` path. The path-prefixed page loaded its CSS, JavaScript modules, JSON configuration, and SVG assets; a new game and refresh/restore both worked. On the local reference gameplay run, Quick Restock previewed 10 units of each product (฿2,300 cost, ฿2,700 remaining cash, 40 storage spaces remaining) before confirmation. Day 1 then showed the expected ฿1,720 revenue and ฿565 operating profit. All five views navigated; Finance rendered its daily metrics and chart; Sales History showed 16 records across two pages; reloading preserved the closing state and event; confirmed Reset cleared the save and stayed cleared after reload.
+
+The attached screenshots were captured in headless Chrome at 1440 × 1100 and 390 × 844. At those CSS viewport widths, document scroll width was 1,425 px and 390 px respectively, with no horizontal page overflow. These are local browser checks, not a deployed-site test: the candidate Pages URL currently returns HTTP 404 because Pages is not configured.
+
+## Technology
+
+- HTML, CSS, and vanilla JavaScript modules; no UI framework or runtime package dependencies.
+- Deterministic seeded random number generation and integer-satang financial ledgers.
+- Browser `localStorage` for a versioned save snapshot; no remote account or server-side game state.
+- Node.js 20+ for the local static development server and automated `node:test` suite.
+- Original temporary SVG illustrations. Production artwork, sound, and licensing decisions remain future work.
+
+## Milestones and contribution model
+
+| Milestone | Status |
+|---|---|
+| M01–M05: project state, inventory, simulation, finance, events/upgrades/scoring | Complete and merged |
+| M06: responsive UI/UX and temporary original artwork | Complete and included in portfolio baseline |
+| Portfolio release preparation | Documentation and deployment workflow prepared; Pages and GitHub Release await owner approval |
+| M07: seeded balance analysis and playtesting | Not started |
+| M08: public release and feedback | Not started |
+
+**Owner-led contributions:** product direction and approval, game design and business requirements, economic parameter decisions, validation/UAT, and UX/product decisions. **AI-assisted contributions:** code implementation, automated test development, browser verification, and documentation. Product scope, milestone gates, and publication decisions remain owner-controlled.
 
 ## Run locally
 
-Requirements: Node.js 20 or newer and a modern browser.
-
-Start the static development server:
+Requirements: Node.js 20 or newer and a modern browser. No dependency installation is required.
 
 ```powershell
 npm.cmd run dev
 ```
 
-Open <http://localhost:4173>. **New game** initializes a saved Day 1 planning state; refresh restores the saved state. Review the event, purchase stock and adjust prices during planning, choose **Open Shop** to simulate the day once, then use **Next day** to continue. During closing on Days 1–29, upgrades can be purchased and activate the following day. After Day 30, review the final report or choose **Play Again**. **Reset saved game** asks for confirmation and removes only this game's save.
+Open <http://localhost:4173>. Choose **New game** to create a saved Day 1 planning state. Review the event, prepare inventory and prices, then choose **Open Shop** once to simulate the day. Review closing results and use **Next day** to continue. Upgrades can be bought during closing on Days 1–29 and activate the following day. After Day 30, review the final report or choose **Play Again**. **Reset** asks for confirmation and clears only this game's save.
 
-Run the automated tests:
+Run all automated tests:
 
 ```powershell
 npm.cmd test
 ```
 
-The repository has no package dependencies. Tests use Node's built-in `node:test` module. On systems where `npm.cmd` is unavailable, use `npm run dev` and `npm test`.
+On systems where `npm.cmd` is unavailable, use `npm run dev` and `npm test`.
+
+## GitHub Pages and release status
+
+`.github/workflows/deploy-pages.yml` is designed for **manual dispatch only** and checks out the immutable baseline commit `26055cfe822c5f65b4315436342876ee884d5392`, regardless of later branch changes. It stages only the static game files and does not deploy automatically on pushes. Relative asset/module paths allow the game to run from the GitHub Pages project subpath.
+
+**Not yet deployed:** this repository does not currently have GitHub Pages configured. After this preparation is reviewed and merged, the owner must set **Settings → Pages → Build and deployment → Source → GitHub Actions**, then manually dispatch the workflow. Only after a successful deployment and browser check should the candidate URL above be described as live. The proposed GitHub Release notes for `v0.6.1-portfolio-baseline` are in [docs/release-notes-v0.6.1-portfolio-baseline.md](docs/release-notes-v0.6.1-portfolio-baseline.md); no release has been published.
+
+## Known limitations and future work
+
+- Economic parameters are synthetic and have not completed the approved M07 multi-seed balancing protocol or broad player testing.
+- Browser saves are local to one browser profile/device; there is no cloud backup or cross-device synchronization.
+- Illustrations are temporary original SVGs, not production artwork. There is no sound or guided tutorial.
+- A formal accessibility/contrast audit and broad cross-browser compatibility test remain outstanding.
+- Legacy saves with incomplete pre-finance history disclose the accounting gap; whole-run ROI and score are withheld rather than presented as validated.
+- The game is a portfolio prototype, not a commercially ready or fully balanced product. No license is granted by this repository's documentation.
+
+Future steps: owner review of this portfolio preparation; owner-approved Pages setup and deployment; M07 seeded balance analysis and playtests; production artwork/accessibility decisions; and only then an owner-approved public release.
 
 ## Design and project documents
 
 | Document | Purpose |
 |---|---|
-| [Game design](docs/game-design-document.md) | Vision, scope, gameplay, economy and progression |
+| [Game design](docs/game-design-document.md) | Approved vision, scope, gameplay, economy and progression |
 | [Business rules](docs/business-rules.md) | Normative formulas, state transitions, validations and timing |
 | [Data dictionary](docs/data-dictionary.md) | Entity contracts, data types and accounting integrity |
 | [UI wireframes](docs/ui-wireframes.md) | Screen, navigation and accessibility requirements |
 | [Test cases](docs/test-cases.md) | Acceptance, reconciliation and balancing tests |
 | [Development roadmap](docs/development-roadmap.md) | Milestones, deliverables and review gates |
+| [Portfolio walkthrough](docs/portfolio-walkthrough.md) | Suggested 5–10 minute English video plan |
+| [Release notes draft](docs/release-notes-v0.6.1-portfolio-baseline.md) | Unpublished portfolio release text |
 | [AGENTS.md](AGENTS.md) | Instructions for coding agents |
 
-## Milestone evidence
+## Detailed milestone and UAT evidence
 
 ### M01 — Project setup and game state
 
@@ -157,7 +280,7 @@ Known M05 validation gaps: hands-on verification of every event's UI wording and
 
 ### M06 — UI/UX and artwork
 
-Implemented on `feature/m06-ui-ux-artwork` without changing the domain engines, save schema, or approved economic parameters. The interface now separates Shop, Inventory & Pricing, Finance, Upgrades, and History into navigable views. Shop feedback, end-of-day results, upgrade availability, and the Day 30 report use saved game state. Original temporary SVG illustrations cover the interior, six products, three customer segments, four upgrades, and configured events.
+Completed on `feature/m06-ui-ux-artwork`, merged into `main`, and included in the portfolio baseline without changing the domain engines, save schema, or approved economic parameters. The interface now separates Shop, Inventory & Pricing, Finance, Upgrades, and History into navigable views. Shop feedback, end-of-day results, upgrade availability, and the Day 30 report use saved game state. Original temporary SVG illustrations cover the interior, six products, three customer segments, four upgrades, and configured events.
 
 Quick Restock previews purchase cost, remaining cash, and storage before confirmation. It applies the existing validated inventory operation to candidate states and saves only when the complete batch succeeds. History has five categories, newest-first ordering, day/product/segment filters, expandable details with reference IDs hidden by default, and 10 records per page. Finance charts use saved summaries and transactions; daily values are available on demand, while cumulative results preserve existing accounting calculations. No save migration was needed.
 
@@ -174,7 +297,7 @@ Browser smoke evidence (local development server):
 | Navigation and mobile layout | All five views rendered at 360 CSS px with no horizontal page overflow. Keyboard arrows moved between history tabs while preserving focus. Reduced-motion styling was active under the browser preference. |
 | Finance | Daily/cumulative controls and all four accessible trend charts rendered from the 30 daily summaries; cash inflow and outflow are charted separately. |
 
-Manual owner review can focus on the look and feel, shopkeeping flow, mobile usability, and whether the temporary illustrations support the intended cozy tone. Run `npm.cmd run dev`, then review the five views and complete a fresh game if desired. M06 does not start balancing or public release.
+Presentation review can focus on the look and feel, shopkeeping flow, mobile usability, and whether the temporary illustrations support the intended cozy tone. Run `npm.cmd run dev`, then review the five views and complete a fresh game if desired. M06 did not include balancing or public release.
 
 Known M06 limitations: the illustrations are original temporary SVG placeholders, not production artwork; sound and a tutorial are not included. The browser smoke pass exercised the deterministic Normal Day and Supplier Discount presentation, while all configured event descriptions and persistence have automated M05 coverage; it did not manually inspect every event in every view. A formal contrast audit and broad cross-browser playtest remain future work.
 

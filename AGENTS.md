@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-The V1 design is approved. M01–M05 are merged into `main`. M06 (UI/UX & Artwork) is implemented on `feature/m06-ui-ux-artwork` and awaiting owner review. Do not begin M07 until the owner approves M06.
+The approved 30-day portfolio baseline (`v0.6.1-portfolio-baseline`, commit `26055cf`) includes M01–M06 and is merged into `main`. Portfolio release preparation is limited to documentation and a manually dispatched, baseline-pinned static deployment workflow. Do not enable Pages, deploy, publish a release, or change repository settings without explicit owner approval. Do not begin M07 until the owner approves it.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.
