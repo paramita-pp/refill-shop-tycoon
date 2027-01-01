@@ -35,7 +35,9 @@ export function restoreSeededRng(randomState) {
     !randomState ||
     randomState.algorithm !== "mulberry32" ||
     randomState.algorithmVersion !== 1 ||
-    !Number.isInteger(randomState.state)
+    !Number.isInteger(randomState.state) ||
+    randomState.state < 0 ||
+    randomState.state > 0xFFFFFFFF
   ) {
     throw new Error("Unsupported RNG state");
   }

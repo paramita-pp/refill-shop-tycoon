@@ -28,6 +28,9 @@ export function createInitialGameState({ seed = Date.now(), sessionId } = {}) {
       sellingPrice: product.marketPrice
     };
   }
+  const openingInventory = Object.fromEntries(
+    products.map((product) => [product.productId, { quantity: 0, inventoryValue: 0 }])
+  );
 
   return {
     sessionId: resolvedSessionId,
@@ -64,7 +67,7 @@ export function createInitialGameState({ seed = Date.now(), sessionId } = {}) {
       openingCash: gameConfig.initialCash,
       openingOutstanding: 0,
       openingInventoryValue: 0,
-      openingInventory: {},
+      openingInventory,
       openingReputation: gameConfig.initialReputation,
       activeUpgradeIds: [],
       baseVisitors: null,

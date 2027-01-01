@@ -12,8 +12,8 @@ import {
 } from "../src/state/game-state.js";
 import { createSeededRng, restoreSeededRng } from "../src/engine/seeded-rng.js";
 import {
-  clearSnapshot,
   loadSnapshot,
+  resetGame,
   SAVE_KEY,
   saveSnapshot,
   validateSnapshot
@@ -36,6 +36,14 @@ function createMemoryStorage() {
 
 test("AC01: a new game initializes the approved Day 1 state", () => {
   const state = createInitialGameState({ seed: "ac01", sessionId: "test-session" });
+  const expectedMarketPrices = {
+    P01: 4500,
+    P02: 6500,
+    P03: 8000,
+    P04: 6500,
+    P05: 4500,
+    P06: 6000
+  };
 
   assert.equal(state.shop.currentDay, 1);
   assert.equal(state.shop.phase, "planning");
@@ -49,9 +57,17 @@ test("AC01: a new game initializes the approved Day 1 state", () => {
   assert.equal(state.initialCapital, 500000);
 
   for (const product of products) {
+    assert.equal(product.marketPrice, expectedMarketPrices[product.productId]);
     assert.equal(state.inventory[product.productId].quantityOnHand, 0);
+    assert.equal(state.inventory[product.productId].inventoryValue, 0);
     assert.equal(state.inventory[product.productId].sellingPrice, product.marketPrice);
+    assert.deepEqual(state.days[0].openingInventory[product.productId], {
+      quantity: 0,
+      inventoryValue: 0
+    });
   }
+  assert.equal(Object.keys(state.inventory).length, products.length);
+  assert.equal(Object.keys(state.days[0].openingInventory).length, products.length);
 });
 
 test("AC47: master probability distributions sum to 1", () => {
@@ -100,6 +116,7 @@ test("phase transitions reject repeats and never advance beyond Day 30", () => {
   assert.equal(next.ok, true);
   assert.equal(next.state.shop.currentDay, 2);
   assert.equal(next.state.shop.phase, "planning");
+  assert.deepEqual(Object.keys(next.state.days[1].openingInventory).sort(), products.map((product) => product.productId).sort());
 
   state = createInitialGameState({ seed: 42 });
   state.shop.currentDay = 30;
@@ -140,18 +157,32 @@ test("AC19/AC20: save and reload restores planning or closing state", () => {
   assert.equal(closingReload.snapshot.state.shop.phase, "closing");
 });
 
+test("saved RNG state resumes at the same next draw after reload", () => {
+  const storage = createMemoryStorage();
+  const state = createInitialGameState({ seed: "persisted-rng" });
+  const rng = restoreSeededRng(state.shop.randomState);
+  rng.next();
+  state.shop.randomState.state = rng.state;
+  assert.equal(saveSnapshot(storage, state).ok, true);
+
+  const expectedNextDraw = rng.next().value;
+  const restored = loadSnapshot(storage);
+  assert.equal(restored.ok, true);
+  const resumedRng = restoreSeededRng(restored.state.shop.randomState);
+  assert.equal(resumedRng.next().value, expectedNextDraw);
+});
+
 test("AC24: reset cancellation preserves data and confirmation clears it", () => {
   const storage = createMemoryStorage();
   const state = createInitialGameState({ seed: "reset" });
-  saveSnapshot(storage, state);
+  assert.equal(saveSnapshot(storage, state).ok, true);
 
-  const cancelReset = false;
-  if (cancelReset) {
-    clearSnapshot(storage);
-  }
+  const cancelled = resetGame(storage, { confirmed: false });
+  assert.deepEqual(cancelled, { ok: true, cancelled: true });
   assert.equal(loadSnapshot(storage).ok, true);
 
-  assert.equal(clearSnapshot(storage).ok, true);
+  const reset = resetGame(storage, { confirmed: true });
+  assert.deepEqual(reset, { ok: true, cancelled: false });
   assert.equal(storage.getItem(SAVE_KEY), null);
   assert.equal(loadSnapshot(storage).ok, false);
 });
@@ -172,4 +203,24 @@ test("AC43: malformed and unsupported snapshots are rejected without reset", () 
   });
   assert.equal(unsupported.ok, false);
   assert.match(unsupported.error, /configuration/i);
+
+  const state = createInitialGameState({ seed: "bad-rng" });
+  state.shop.randomState.algorithm = "unknown";
+  const badRng = validateSnapshot({
+    format: "refill-shop-tycoon",
+    configVersion: state.configVersion,
+    schemaVersion: state.schemaVersion,
+    state
+  });
+  assert.equal(badRng.ok, false);
+  assert.match(badRng.error, /random generator/i);
+
+  const failingStorage = {
+    setItem() {
+      throw new Error("quota exceeded");
+    }
+  };
+  const failedSave = saveSnapshot(failingStorage, createInitialGameState({ seed: "save-failure" }));
+  assert.equal(failedSave.ok, false);
+  assert.match(failedSave.error, /Save failed: quota exceeded/);
 });

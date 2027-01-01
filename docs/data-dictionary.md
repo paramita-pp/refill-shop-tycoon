@@ -107,6 +107,8 @@ Exact master values live in GDD sections 4–10; normalize baht to satang when i
 | baseVisitors, visitorCount | integer or null | Set during simulation; absent while planning |
 | eventApplied | object | Snapshot multipliers, mix, expense |
 
+`openingInventory` includes an entry for every configured product, including products with zero quantity and zero value. This complete snapshot distinguishes an explicitly empty product balance from a missing or invalid product record and lets reconciliation compare each product without special cases. Day 1 is initialized with zeroed entries for all six products.
+
 ### PurchaseTransaction
 
 | Field | Type | Meaning |

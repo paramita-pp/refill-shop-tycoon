@@ -30,6 +30,12 @@ export function validateSnapshot(snapshot) {
   if (!snapshot.state || typeof snapshot.state !== "object") {
     return { ok: false, error: "Malformed game state." };
   }
+  if (
+    snapshot.state.schemaVersion !== snapshot.schemaVersion ||
+    snapshot.state.configVersion !== snapshot.configVersion
+  ) {
+    return { ok: false, error: "Save metadata does not match its game state." };
+  }
 
   const shop = snapshot.state.shop;
   if (!shop || !VALID_PHASES.includes(shop.phase)) {
@@ -43,6 +49,16 @@ export function validateSnapshot(snapshot) {
   }
   if (!Number.isSafeInteger(shop.outstandingExpenses) || shop.outstandingExpenses < 0) {
     return { ok: false, error: "Save contains invalid outstanding expenses." };
+  }
+  if (
+    !shop.randomState ||
+    shop.randomState.algorithm !== gameConfig.rngAlgorithm ||
+    shop.randomState.algorithmVersion !== gameConfig.rngAlgorithmVersion ||
+    !Number.isInteger(shop.randomState.state) ||
+    shop.randomState.state < 0 ||
+    shop.randomState.state > 0xFFFFFFFF
+  ) {
+    return { ok: false, error: "Save contains an unsupported random generator state." };
   }
   if (!snapshot.state.inventory || typeof snapshot.state.inventory !== "object") {
     return { ok: false, error: "Malformed inventory state." };
@@ -97,4 +113,12 @@ export function clearSnapshot(storage) {
   } catch (error) {
     return { ok: false, error: `Reset failed: ${error instanceof Error ? error.message : "Unknown storage error"}` };
   }
+}
+
+export function resetGame(storage, { confirmed = false } = {}) {
+  if (!confirmed) {
+    return { ok: true, cancelled: true };
+  }
+  const result = clearSnapshot(storage);
+  return result.ok ? { ok: true, cancelled: false } : result;
 }

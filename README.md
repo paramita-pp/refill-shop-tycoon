@@ -2,7 +2,7 @@
 
 A cozy, turn-based browser game about running a small refill shop, balancing business performance with estimated packaging waste avoided.
 
-**Status:** V1 design baseline (proposed; not yet implemented or playtested).  
+**Status:** M01 project setup and game-state foundation implemented; V1 is not yet a playable game or playtested.
 **Platform:** Desktop and mobile browsers.  
 **Game length:** 30 simulated days, targeting 15–30 minutes per run.  
 **Language:** English.  
@@ -22,7 +22,7 @@ A cozy, turn-based browser game about running a small refill shop, balancing bus
 
 ## Run locally
 
-This is the M01 project setup and game-state foundation. No later gameplay milestones are implemented.
+This is the M01 project setup and game-state foundation. Inventory purchasing, pricing, sales simulation, finance, upgrades, scoring, and the complete game UI are not implemented.
 
 Requirements:
 
@@ -37,7 +37,7 @@ npm run dev
 
 If Windows blocks `npm.ps1` execution, use `npm.cmd run dev` instead. The test command can similarly use `npm.cmd test`.
 
-Open <http://localhost:4173>. Use the Initialize game state button to create and save a valid M01 state in browser `localStorage`.
+Open <http://localhost:4173>. Initialize creates a saved Day 1 planning state; refresh restores the saved state. Reset saved game asks for confirmation and removes only this game's save. The page displays the M01 state as JSON for setup verification.
 
 Run automated tests:
 
@@ -47,9 +47,17 @@ npm test
 
 The repository has no package dependencies. The test runner uses Node's built-in `node:test` module.
 
+## M01 review evidence
+
+The initial state follows BR01 and the GDD: Day 1 planning, ฿5,000 (500,000 satang), 100 capacity, reputation 50, zero debt, no upgrades, the normal event, and all six products at market price with zero stock and zero inventory value. Day 1's `openingInventory` explicitly contains all product IDs with zero quantity and value, matching the data dictionary; later day snapshots use the same complete-product convention.
+
+M01 coverage in `tests/game-state.test.js` includes AC01, AC18, AC19–20, AC23–24, AC26, AC43, and AC47, plus phase-boundary, RNG persistence, and save-failure checks. Run with `npm test` (`npm.cmd test` on Windows if PowerShell blocks the npm script shim). Latest recorded result: 9/9 passing. A browser smoke test also verified initialization, refresh/restore, cancelling reset, confirming reset, and persistence of the reset after refresh. These checks do not replace a full-game browser/playability test.
+
+Known M01 limitations: phase transitions are domain functions and are not yet a complete interactive game loop; no purchase, sales, finance, upgrade, or final-report behavior exists. Save data is local to the browser and is not synced or backed up. AC02–17, AC21–22, AC25, AC27–42, AC44–46, AC48, REC01–10, and NFR01–08 remain unverified/out of M01 scope.
+
 ## Original design and limitations
 
-All economic values, probabilities and packaging weights are fictional gameplay parameters, not real supplier prices or measured environmental data. No game source code, image assets, sound files, runtime or playable demo is included. The internal working brand is **Little Refill**; the repository and working project title remain Refill Shop Tycoon. The final brand, art assets and license are subject to owner approval. No license is granted by this documentation package.
+All economic values, probabilities and packaging weights are fictional gameplay parameters, not real supplier prices or measured environmental data. No image assets or sound files are included. The internal working brand is **Little Refill**; the repository and working project title remain Refill Shop Tycoon. The final brand, art assets and license are subject to owner approval. No license is granted by this documentation package.
 
 ## Decision register
 
