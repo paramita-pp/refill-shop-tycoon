@@ -38,6 +38,7 @@ function formatBaht(satang) {
 }
 
 function showValidation(message) {
+  status.textContent = "";
   validationMessage.textContent = message;
 }
 

@@ -2,7 +2,7 @@
 
 A cozy, turn-based browser game about running a small refill shop, balancing business performance with estimated packaging waste avoided.
 
-**Status:** M01 is merged; M02 inventory and pricing is implemented on `feature/m02-inventory-pricing` and awaiting review. V1 is not yet a complete playable game or playtested.
+**Status:** M01 is merged; M02 inventory and pricing is implemented on `feature/m02-inventory-pricing`, with the M02 release-gate UAT passed. V1 is not yet a complete playable game or playtested.
 **Platform:** Desktop and mobile browsers.  
 **Game length:** 30 simulated days, targeting 15–30 minutes per run.  
 **Language:** English.  
@@ -57,23 +57,23 @@ Known M01 limitations: phase transitions are domain functions and are not yet a 
 
 ## M02 review evidence
 
-M02 coverage includes AC02–06, AC11, AC14, AC19, AC27, AC33, and REC01–03. Tests cover purchase validation and atomic rejection, price boundaries, event-adjusted supplier cost and satang rounding, weighted-average costing, COGS allocation, snapshot persistence, and invalid save state. The full suite passes 19/19 tests, including all 9 M01 regressions. A browser smoke test verified purchase, price adjustment, the below-cost warning, transaction history, and refresh restoration.
+M02 coverage includes AC02–06, AC11, AC14, AC19, AC27, AC33, and REC01–03. Tests cover purchase validation and atomic rejection, price boundaries, event-adjusted supplier cost and satang rounding, weighted-average costing, COGS allocation, snapshot persistence, and invalid save state. `npm.cmd test` passed 19/19 tests on 2027-01-01, including all 9 M01 regressions. Browser UAT verified purchase, price adjustment, the below-cost warning, transaction history, refresh restoration, and reset.
 
-Manual test: run `npm.cmd run dev`, open <http://localhost:4173>, click **New game**, buy 10 Rice, and confirm cash is ฿4,700 and inventory value is ฿300. Set Rice price to ฿23 to see the below-cost warning; try ฿22 to see validation. Refresh and verify quantity, price, and purchase history persist.
+Manual test: run `npm.cmd run dev`, open <http://localhost:4173>, click **New game**, buy 10 Rice and 5 Beans, and confirm cash is ฿4,475, stock is 15/100, and inventory value is ฿525. Set Rice price to ฿50 and verify unit gross profit ฿20; set it to ฿23 for the below-cost warning, then try ฿22. Try purchase quantities 0, -1, and 1.5; verify each is rejected. Try 85 Oats for insufficient cash and 86 Oats for capacity. Refresh to verify state/history, then confirm **Reset saved game** clears the run.
 
 Known M02 limitations: the page is a functional test UI, not the finished game. It uses the current day’s persisted supplier cost multiplier but does not generate or select events. Customer demand, daily sales simulation, finance reports, upgrades, scoring, broad mobile/browser compatibility, and playtesting remain out of scope. M03 has not started.
 
-### Owner-reported M02 UAT
+### M02 UAT evidence
 
-Results supplied by the owner on 2027-01-01; recorded as reported and not independently rerun. UAT02 remains pending.
+Initial results were supplied by the owner on 2027-01-01. The release-gate browser run rechecked all cases on 2027-01-01; all 12 now pass.
 
 | UAT | Result | Recorded expected outcome |
 |---|---|---|
 | UAT01 Initialize New Game | PASS | Cash ฿5,000; stock 0/100; inventory value ฿0 |
-| UAT02 Purchase Rice | PENDING | Buy 10 Rice; cash ฿4,700; Rice stock 10; inventory value ฿300 |
+| UAT02 Purchase Rice | PASS | Buy 10 Rice; cash ฿4,700; Rice stock 10; inventory value ฿300 |
 | UAT03 Purchase Beans | PASS | Cash ฿4,475; total stock 15/100; inventory value ฿525 |
 | UAT04 Update Selling Price | PASS | Selling price ฿50; unit gross profit ฿20 |
-| UAT05 Below-cost Warning | PASS | Accept price below cost and warn at ฿7 negative unit gross profit |
+| UAT05 Below-cost Warning | PASS | Accept price below cost; unit gross profit −฿7 with warning |
 | UAT06 Invalid Selling Price | PASS | Reject invalid price; keep Rice price at ฿23 |
 | UAT07 Invalid Purchase Quantity | PASS | Reject; cash and stock unchanged |
 | UAT08 Insufficient Cash | PASS | Reject purchase with available cash ฿4,475 |
@@ -81,6 +81,8 @@ Results supplied by the owner on 2027-01-01; recorded as reported and not indepe
 | UAT10 Purchase History | PASS | Exactly two successful transactions, totaling ฿525 |
 | UAT11 Save & Restore | PASS | Restore cash ฿4,475; stock 15; inventory value ฿525; Rice price ฿23 |
 | UAT12 Reset Game | PASS | Return to initial state and clear purchase history |
+
+Release-gate browser checks also confirmed invalid quantities 0, -1, and 1.5 preserve cash/stock/history; insufficient-funds and capacity errors are distinct; refresh restores cash, inventory, price, and both purchase records; reset returns to the no-save initial screen. An invalid action now clears any prior success message before showing its validation error.
 
 ## Original design and limitations
 
