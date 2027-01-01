@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="shop-interior" viewBox="0 0 1200 480">
+    <rect width="1200" height="480" rx="28" fill="#efe4d2"/>
+    <path d="M0 370h1200v110H0z" fill="#a97e58"/>
+    <path d="M0 385h1200M0 425h1200" stroke="#8b6445" stroke-width="5" opacity=".55"/>
+    <rect x="70" y="52" width="270" height="220" rx="18" fill="#b9d1c1" stroke="#735840" stroke-width="12"/>
+    <path d="M205 55v214M72 160h265" stroke="#735840" stroke-width="9"/>
+    <circle cx="125" cy="106" r="25" fill="#f3cf83"/>
+    <path d="M92 271c36-52 90-52 126 0M115 271c12-34 25-42 45-46" fill="none" stroke="#718a62" stroke-width="12" stroke-linecap="round"/>
+    <path d="M385 95h565v24H385zM385 216h565v24H385zM385 337h565v24H385z" fill="#8b6445"/>
+    <g fill="#f9f4e8" stroke="#64816a" stroke-width="7">
+      <rect x="430" y="125" width="70" height="78" rx="14"/><rect x="520" y="136" width="65" height="67" rx="15"/>
+      <rect x="610" y="120" width="80" height="83" rx="15"/><rect x="718" y="132" width="64" height="71" rx="13"/>
+      <rect x="812" y="123" width="78" height="80" rx="14"/>
+      <rect x="447" y="247" width="76" height="80" rx="15"/><rect x="550" y="254" width="65" height="73" rx="14"/>
+      <rect x="638" y="245" width="78" height="82" rx="14"/><rect x="748" y="253" width="71" height="74" rx="14"/>
+      <rect x="848" y="246" width="68" height="81" rx="14"/>
+    </g>
+    <g fill="#c6a16e">
+      <circle cx="463" cy="169" r="5"/><circle cx="479" cy="158" r="5"/><circle cx="470" cy="183" r="5"/>
+      <ellipse cx="550" cy="179" rx="8" ry="5"/><ellipse cx="567" cy="165" rx="8" ry="5"/>
+      <path d="M638 180q20-33 42 0v15h-42z"/><path d="M738 175q13-20 27 0v18h-27z"/>
+    </g>
+    <path d="M0 363h1200v22H0z" fill="#d0b38c"/>
+    <path d="M980 286h158v90H980z" fill="#718a62"/>
+    <path d="M1015 287q28-78 58 0M1030 287q-21-46-50-50M1052 287q18-53 53-61" fill="none" stroke="#46674a" stroke-width="12" stroke-linecap="round"/>
+    <path d="M164 370h265v22H164zM190 392v68M405 392v68" fill="#6c543e"/>
+    <rect x="224" y="325" width="140" height="46" rx="22" fill="#d9a66d"/>
+    <circle cx="278" cy="344" r="11" fill="#718a62"/><circle cx="315" cy="344" r="11" fill="#718a62"/>
+    <path d="M65 370v-69M52 302q13-37 27 0M39 319q13-31 27 0M82 321q12-29 25 0" fill="none" stroke="#536f4f" stroke-width="9" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="product-rice" viewBox="0 0 100 100">
+    <path d="M29 15h42v12l8 9v49q0 7-8 7H29q-8 0-8-7V36l8-9z" fill="#f8f2e5" stroke="#596f55" stroke-width="5"/>
+    <path d="M25 51h50v31q0 6-7 6H32q-7 0-7-6z" fill="#e1c38f"/>
+    <g fill="#fff5df"><ellipse cx="38" cy="63" rx="4" ry="8" transform="rotate(-24 38 63)"/><ellipse cx="52" cy="69" rx="4" ry="8" transform="rotate(18 52 69)"/><ellipse cx="65" cy="59" rx="4" ry="8" transform="rotate(-12 65 59)"/></g>
+  </symbol>
+  <symbol id="product-beans" viewBox="0 0 100 100">
+    <path d="M25 18h50v10l8 10v46q0 8-8 8H25q-8 0-8-8V38l8-10z" fill="#f8f2e5" stroke="#596f55" stroke-width="5"/>
+    <path d="M20 50h60v34q0 6-7 6H27q-7 0-7-6z" fill="#b88558"/>
+    <g fill="#664e3e"><ellipse cx="34" cy="64" rx="7" ry="5" transform="rotate(22 34 64)"/><ellipse cx="52" cy="60" rx="7" ry="5" transform="rotate(-18 52 60)"/><ellipse cx="67" cy="72" rx="7" ry="5" transform="rotate(28 67 72)"/></g>
+  </symbol>
+  <symbol id="product-oats" viewBox="0 0 100 100">
+    <path d="M26 16h48v12l7 10v47q0 7-8 7H27q-8 0-8-7V38l7-10z" fill="#fbf4e4" stroke="#596f55" stroke-width="5"/>
+    <path d="M21 53h58v32q0 7-8 7H29q-8 0-8-7z" fill="#d7bb83"/>
+    <path d="M42 70q-9-18 2-36m7 39q15-19 6-37m-17 8-8-6m10 14 9-7m8 2 9-7m-13 18-8-7" fill="none" stroke="#9e8b5a" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="product-soap" viewBox="0 0 100 100">
+    <path d="M42 17h18v13l14 9v45q0 9-9 9H35q-9 0-9-9V39l16-9z" fill="#dce8df" stroke="#536f5b" stroke-width="5"/>
+    <path d="M43 17h27v-7H52v7M50 10V5h24" fill="none" stroke="#536f5b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M31 58h38v20q0 7-7 7H38q-7 0-7-7z" fill="#b5cda9"/>
+    <path d="M41 69h18" stroke="#fff9ed" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="product-dish-liquid" viewBox="0 0 100 100">
+    <path d="M40 20h20v12l13 9v43q0 8-8 8H35q-8 0-8-8V41l13-9z" fill="#f1ddb5" stroke="#80694a" stroke-width="5"/>
+    <path d="M42 20h26v-7H51v7M50 13V8h23" fill="none" stroke="#80694a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M32 58q18 11 36 0v22H32z" fill="#d9a66d"/>
+    <path d="M42 70h16" stroke="#fff5df" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="product-laundry" viewBox="0 0 100 100">
+    <path d="M35 21h34l9 15v49q0 8-8 8H31q-8 0-8-8V40z" fill="#d9e3ed" stroke="#586b7a" stroke-width="5"/>
+    <path d="M35 21v-8h34v8M40 17h24" fill="none" stroke="#586b7a" stroke-width="5"/>
+    <path d="M31 57h42v25q0 7-7 7H38q-7 0-7-7z" fill="#9eb5c9"/>
+    <path d="M43 70q7-11 14 0t14 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="customer-budget" viewBox="0 0 100 100">
+    <circle cx="50" cy="34" r="20" fill="#e2b693"/><path d="M18 91q4-34 32-34t32 34" fill="#819069"/>
+    <path d="M31 31q3-24 23-22 19 2 20 24-11-8-22-12-9 8-21 10z" fill="#55483d"/>
+  </symbol>
+  <symbol id="customer-eco" viewBox="0 0 100 100">
+    <circle cx="50" cy="34" r="20" fill="#d6aa87"/><path d="M18 91q4-34 32-34t32 34" fill="#6f9871"/>
+    <path d="M30 30q4-22 22-22t22 23q-15-9-23-8-10 10-21 7z" fill="#574538"/>
+    <path d="M64 17q16-10 22 2-10 13-22 4" fill="#718a62"/>
+  </symbol>
+  <symbol id="customer-convenience" viewBox="0 0 100 100">
+    <circle cx="50" cy="34" r="20" fill="#c99472"/><path d="M18 91q4-34 32-34t32 34" fill="#b77c58"/>
+    <path d="M28 34q2-24 22-25 23-1 24 26-9-10-24-11-10 8-22 10z" fill="#403931"/>
+    <path d="M43 39h14" stroke="#573e32" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="upgrade-shelving" viewBox="0 0 100 100">
+    <path d="M18 15v72M82 15v72M18 34h64M18 58h64M18 82h64" fill="none" stroke="#74553c" stroke-width="7" stroke-linecap="round"/>
+    <rect x="27" y="20" width="15" height="12" rx="3" fill="#e1c38f"/><rect x="49" y="20" width="22" height="12" rx="3" fill="#b8cba8"/>
+    <rect x="25" y="43" width="19" height="13" rx="3" fill="#d5aa75"/><rect x="52" y="42" width="17" height="14" rx="3" fill="#e9ddc9"/>
+    <rect x="29" y="67" width="15" height="13" rx="3" fill="#9db49a"/><rect x="51" y="67" width="21" height="13" rx="3" fill="#d2b88e"/>
+  </symbol>
+  <symbol id="upgrade-signage" viewBox="0 0 100 100">
+    <path d="M50 42v47M23 90h54" stroke="#76563b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M15 14h70v39H15z" rx="8" fill="#a6bd9a" stroke="#506a4d" stroke-width="5"/>
+    <path d="M28 28h44M36 40h28" stroke="#fff7e8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M72 15q8-11 15-6" fill="none" stroke="#718a62" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="upgrade-dispenser" viewBox="0 0 100 100">
+    <path d="M22 30h56v57H22z" fill="#d9e5d7" stroke="#526d52" stroke-width="5"/>
+    <path d="M32 30V17h36v13M50 18V9h20" fill="none" stroke="#526d52" stroke-width="5" stroke-linecap="round"/>
+    <path d="M31 50h38M31 67h38" stroke="#9ab28d" stroke-width="5"/>
+    <path d="M43 49q7 8 14 0v12q-7 7-14 0zM43 66q7 8 14 0v12q-7 7-14 0z" fill="#d4ae71"/>
+    <path d="M48 87v7" stroke="#526d52" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="upgrade-energy" viewBox="0 0 100 100">
+    <path d="M50 9a29 29 0 0 0-17 52q7 6 7 15h20q0-9 7-15A29 29 0 0 0 50 9z" fill="#f1d58a" stroke="#806c43" stroke-width="5"/>
+    <path d="M40 78h20M42 86h16M45 94h10M52 23 39 44h12l-3 15 15-23H50z" fill="none" stroke="#806c43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="event-normal" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="22" fill="#edc76e"/><g stroke="#c89d50" stroke-width="6" stroke-linecap="round"><path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l9 9M71 71l9 9M80 20l-9 9M29 71l-9 9"/></g>
+  </symbol>
+  <symbol id="event-rain" viewBox="0 0 100 100">
+    <path d="M22 59h54a16 16 0 0 0 0-32 25 25 0 0 0-47-2 17 17 0 0 0-7 34z" fill="#9aabb1"/>
+    <path d="m32 69-7 14m28-14-7 14m28-14-7 14" stroke="#64889a" stroke-width="7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="event-market" viewBox="0 0 100 100">
+    <path d="M20 38h60v48H20z" fill="#d9c09a" stroke="#765b43" stroke-width="5"/>
+    <path d="m16 38 10-22h48l10 22q-5 12-15 0-8 12-16 0-8 12-16 0-11 12-21 0z" fill="#d98762" stroke="#765b43" stroke-width="4"/>
+    <path d="M36 56h28M35 70h30" stroke="#718a62" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="event-discount" viewBox="0 0 100 100">
+    <path d="M17 29V15h36l31 31-37 38-30-30z" fill="#a5bd93" stroke="#526d52" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="36" cy="30" r="5" fill="#fff7e8"/><path d="m42 58 18-20m-16 1h1m17 18h1" stroke="#fff7e8" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="event-price-rise" viewBox="0 0 100 100">
+    <path d="M20 80h62M28 68l17-18 14 9 23-30" fill="none" stroke="#8d6850" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M67 28h16v16" fill="none" stroke="#ba6955" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="event-green" viewBox="0 0 100 100">
+    <path d="M79 18Q38 16 25 41 12 67 37 78q26 11 39-17 8-17 3-43z" fill="#85a880" stroke="#4d6b4d" stroke-width="5"/>
+    <path d="M22 84q17-28 45-47M43 64l-1-18m10 9 17-2" fill="none" stroke="#f4f0dc" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="event-maintenance" viewBox="0 0 100 100">
+    <path d="M58 19a25 25 0 0 0 30 31L53 85 34 66l35-35A25 25 0 0 0 58 19z" fill="#b49b79" stroke="#6b5947" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="34" cy="67" r="9" fill="#eee2cf" stroke="#6b5947" stroke-width="5"/>
+  </symbol>
+</svg>
