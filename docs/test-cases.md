@@ -1,6 +1,6 @@
 # Acceptance Criteria and Test Cases
 
-**Status:** Acceptance criteria for V1. M01–M04 automated coverage and execution evidence are tracked in [README](../README.md); criteria without documented execution remain unrun. All acceptance checks must pass before release. Use seeded RNG or controlled draws for deterministic tests. Currency examples are THB; assertions use integer satang.
+**Status:** Acceptance criteria for V1. M01–M05 automated coverage and execution evidence are tracked in [README](../README.md); criteria without documented execution remain unrun. All acceptance checks must pass before release. Use seeded RNG or controlled draws for deterministic tests. Currency examples are THB; assertions use integer satang.
 
 ## Functional acceptance
 
@@ -100,4 +100,4 @@ Review whether balanced reasonable play has a practical chance of profit; no sin
 
 ## Release evidence
 
-For each test record ID, date, build/commit, input/seed, expected, actual, pass/fail and screenshot/log link if appropriate. Unexecuted tests must remain marked Not Run. M04 finance evidence is recorded in [README](../README.md); remaining unexecuted release checks remain Not Run.
+For each test record ID, date, build/commit, input/seed, expected, actual, pass/fail and screenshot/log link if appropriate. Unexecuted tests must remain marked Not Run. M04 and M05 evidence is recorded in [README](../README.md); remaining unexecuted release checks remain Not Run.

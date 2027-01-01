@@ -2,8 +2,14 @@ import gameConfig from "../config/game-config.json" with { type: "json" };
 import products from "../config/products.json" with { type: "json" };
 import customers from "../config/customers.json" with { type: "json" };
 import events from "../config/events.json" with { type: "json" };
+import upgrades from "../config/upgrades.json" with { type: "json" };
 import { VALID_PHASES } from "./game-state.js";
 import { getDailyOperatingExpense } from "../engine/finance-engine.js";
+import {
+  getActiveUpgradeIds,
+  getOperatingCost,
+  getStorageCapacity
+} from "../engine/upgrade-engine.js";
 
 export const SAVE_KEY = "refill-shop-tycoon.save";
 export const SAVE_FORMAT = "refill-shop-tycoon";
@@ -81,11 +87,13 @@ function validateFinanceHistory(state, shop, days) {
     }
     const daySales = state.sales.filter((sale) => sale.day === summary.day);
     const dayPurchases = state.purchases.filter((purchase) => purchase.day === summary.day);
+    const dayUpgrades = state.ownedUpgrades.filter((purchase) => purchase.purchasedDay === summary.day);
     const dayPayments = state.expensePayments.filter((payment) => payment.day === summary.day);
     const dayVisits = state.visits.filter((visit) => visit.day === summary.day);
     const revenue = sumSafe(daySales, (sale) => sale.revenue);
     const cogs = sumSafe(daySales, (sale) => sale.cogs);
     const purchaseCost = sumSafe(dayPurchases, (purchase) => purchase.purchaseCost);
+    const upgradeCost = sumSafe(dayUpgrades, (purchase) => purchase.purchaseCost);
     const expensesPaid = sumSafe(dayPayments, (payment) => payment.amount);
     const openingInventoryValue = sumSafe(
       products.map((product) => day.openingInventory?.[product.productId]),
@@ -134,11 +142,13 @@ function validateFinanceHistory(state, shop, days) {
       revenue === null ||
       cogs === null ||
       purchaseCost === null ||
+      upgradeCost === null ||
       expensesPaid === null ||
       openingInventoryValue === null ||
       summary.revenue !== revenue ||
       summary.cogs !== cogs ||
       summary.purchaseCost !== purchaseCost ||
+      summary.upgradeCost !== upgradeCost ||
       summary.expensesPaid !== expensesPaid ||
       summary.openingCash !== day.openingCash ||
       summary.openingOutstanding !== day.openingOutstanding ||
@@ -272,6 +282,36 @@ export function validateSnapshot(snapshot) {
   if (!Number.isSafeInteger(shop.storageCapacity) || shop.storageCapacity < 0) {
     return { ok: false, error: "Save contains invalid storage capacity." };
   }
+  if (!Number.isSafeInteger(shop.operatingCost) || shop.operatingCost < 0) {
+    return { ok: false, error: "Save contains invalid operating cost." };
+  }
+  if (!Array.isArray(snapshot.state.ownedUpgrades)) {
+    return { ok: false, error: "Save contains invalid upgrade history." };
+  }
+  const upgradesById = new Map(upgrades.map((upgrade) => [upgrade.upgradeId, upgrade]));
+  const upgradeIds = new Set();
+  for (const purchase of snapshot.state.ownedUpgrades) {
+    const upgrade = purchase && upgradesById.get(purchase.upgradeId);
+    if (
+      !purchase ||
+      !upgrade ||
+      upgradeIds.has(purchase.upgradeId) ||
+      purchase.sessionId !== snapshot.state.sessionId ||
+      !Number.isInteger(purchase.purchasedDay) ||
+      purchase.purchasedDay < 1 ||
+      purchase.purchasedDay >= gameConfig.durationDays ||
+      purchase.purchasedDay > shop.currentDay ||
+      purchase.effectiveDay !== purchase.purchasedDay + 1 ||
+      purchase.purchaseCost !== upgrade.cost
+    ) {
+      return { ok: false, error: "Save contains an invalid upgrade purchase." };
+    }
+    upgradeIds.add(purchase.upgradeId);
+  }
+  const upgradeBookValue = sumSafe(snapshot.state.ownedUpgrades, (purchase) => purchase.purchaseCost);
+  if (upgradeBookValue === null || shop.upgradeBookValue !== upgradeBookValue) {
+    return { ok: false, error: "Upgrade history does not reconcile with upgrade book value." };
+  }
   if (
     !shop.randomState ||
     shop.randomState.algorithm !== gameConfig.rngAlgorithm ||
@@ -296,6 +336,8 @@ export function validateSnapshot(snapshot) {
         !["planning", "closed", "finalized"].includes(day.status) ||
         !event ||
         !day.eventApplied ||
+        !Array.isArray(day.activeUpgradeIds) ||
+        JSON.stringify(day.activeUpgradeIds) !== JSON.stringify(getActiveUpgradeIds(snapshot.state.ownedUpgrades, day.day)) ||
         !day.openingInventory ||
         typeof day.openingInventory !== "object" ||
         Object.keys(day.openingInventory).length !== products.length ||
@@ -336,6 +378,19 @@ export function validateSnapshot(snapshot) {
   const currentDay = days[shop.currentDay - 1];
   if (currentDay.eventId !== shop.activeEventId) {
     return { ok: false, error: "Save contains an invalid active event." };
+  }
+  if (
+    snapshot.state.ownedUpgrades.some((purchase) =>
+      !["closed", "finalized"].includes(days[purchase.purchasedDay - 1]?.status)
+    )
+  ) {
+    return { ok: false, error: "Upgrade purchases must be recorded after a completed day." };
+  }
+  if (
+    shop.storageCapacity !== getStorageCapacity(snapshot.state.ownedUpgrades, shop.currentDay) ||
+    shop.operatingCost !== getOperatingCost(snapshot.state.ownedUpgrades, shop.currentDay)
+  ) {
+    return { ok: false, error: "Active upgrade effects do not match current shop state." };
   }
   const inventory = snapshot.state.inventory;
   const productIds = products.map((product) => product.productId);

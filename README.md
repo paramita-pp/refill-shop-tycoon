@@ -4,9 +4,9 @@ A cozy, turn-based browser game about running a small refill shop, balancing bus
 
 ## Project status
 
-M01–M03 are merged into `main`. M04 Finance Engine is implemented on `feature/m04-finance-engine` and awaiting owner review. V1 is not yet a complete playable game or playtested.
+M01–M04 are merged into `main`. M05 — Events, Upgrades & Scoring — is implemented on `feature/m05-events-upgrades-scoring` and awaiting owner review. M06 has not started. V1 is not yet a finished or broadly playtested game.
 
-The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, daily finance close, and a functional test UI. Upgrade purchasing, final scoring, and the complete event experience remain unimplemented.
+The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, daily finance close, the full configured event experience, upgrade purchasing, final scoring, and a functional test UI.
 
 | Attribute | Current direction |
 |---|---|
@@ -25,7 +25,7 @@ Start the static development server:
 npm.cmd run dev
 ```
 
-Open <http://localhost:4173>. **New game** initializes a saved Day 1 planning state; refresh restores the saved state. Purchase stock and adjust prices during planning, choose **Open Shop** to simulate the day once, then use **Next day** to continue. **Reset saved game** asks for confirmation and removes only this game's save.
+Open <http://localhost:4173>. **New game** initializes a saved Day 1 planning state; refresh restores the saved state. Review the event, purchase stock and adjust prices during planning, choose **Open Shop** to simulate the day once, then use **Next day** to continue. During closing on Days 1–29, upgrades can be purchased and activate the following day. After Day 30, review the final report or choose **Play Again**. **Reset saved game** asks for confirmation and removes only this game's save.
 
 Run the automated tests:
 
@@ -142,6 +142,18 @@ Manual check: run `npm.cmd run dev`, click **New game**, buy 10 of each product,
 | UAT10 — Persistence | Automated save/reload comparison of finance summaries and payment history | Finance history and DailySummary persist without duplicates | Saved and restored summary/payment histories matched; no duplicate record after reload or advancing | PASS | `tests/finance.test.js`, UAT05/UAT10 persistence assertions |
 
 UAT04 distinguishes settlement of prior debt from recognition of today's expenses: the receipt first pays the existing ฿50 liability, leaving ฿20 cash; close then applies that cash to the current ฿80 expense, carrying the unpaid ฿60 forward. UAT09's controlled legacy save was built from the fixed-seed Day 1 transaction history with only M04 close accounting removed, so migration was checked against non-empty purchase, visit, and sales ledgers. No economic parameters were changed.
+
+### M05 — Events, upgrades and scoring
+
+Implemented on `feature/m05-events-upgrades-scoring` using the approved event, upgrade, scoring and rank configuration without changing economic parameters. The shop reveals the persisted event before planning; upgrade purchases are one-time capital expenditures during closing on Days 1–29, require available cash and no outstanding expenses, and take effect the next day. Day 30 finalizes the run without allowing Day 31 or further purchases. The final report derives the score from the saved 30-day state and withholds the overall score and rank when legacy financial history is incomplete.
+
+`npm.cmd test` passed **50/50 tests**, including all 42 previous regressions and eight M05 test groups. M05 coverage exercises AC15–16, AC22–23, AC35, AC37–42, and AC47; existing sales and finance tests continue to cover the M03 event and transaction behavior and the M04 accounting rules. New controlled tests cover capitalized purchase accounting and closing-summary refresh, same-day multiple upgrades, all four upgrades and next-day effects, duplicate/invalid/debt/cash/phase rejection, event descriptions and persistence, score clamping and every rank threshold boundary, and deterministic completion with a save/reload at every close and day transition.
+
+Browser verification used an existing M03 closing save to test compatibility: purchased Extra Shelving for ฿800, confirmed cash ฿3,620 and upgrade book value ฿800, refreshed, then advanced to Day 2 with capacity 150 and the persisted Supplier Price Increase event. That run completed Day 30; the final report disclosed that finance starts on Day 2, showed 29 finance trend entries, and withheld the incomplete whole-run ROI, score and rank. **Play Again** prompted for confirmation and returned to a fresh Day 1 planning state with ฿5,000. A separate fresh-game browser run completed all 30 days with complete finance history and no stock: final ROI −48%, score 0 / 100, Learning Journey, and 30 trend entries. This verifies report rendering and scoring for an actual complete-history run, not economic balance.
+
+Manual check: run `npm.cmd run dev`, choose **New game**, observe today's event and effect, prepare stock, and open the shop. During closing, purchase an available upgrade and verify cash/book value and that inventory capacity or other active effect changes only after **Next day**. Refresh while planning and closing to check event, phase and upgrade persistence. Complete all 30 days; verify final results, score breakdown and daily trends, then test **Play Again** with both confirmation and cancellation. Legacy saves must show the incomplete-finance notice and no validated overall score. Do not tune the economy during these checks.
+
+Known M05 validation gaps: hands-on verification of every event's UI wording, mobile/keyboard accessibility, and playtesting/balancing have not been completed. The automated 30-day deterministic save/restore test covers a separate repeatable score path; it is not a balance simulation or broad browser compatibility test.
 
 ## Known limitations and design decisions
 

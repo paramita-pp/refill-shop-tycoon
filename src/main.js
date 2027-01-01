@@ -1,6 +1,9 @@
 import customers from "./config/customers.json" with { type: "json" };
 import events from "./config/events.json" with { type: "json" };
 import products from "./config/products.json" with { type: "json" };
+import upgrades from "./config/upgrades.json" with { type: "json" };
+import gameConfig from "./config/game-config.json" with { type: "json" };
+import { describeEventEffects } from "./engine/event-engine.js";
 import {
   getInventoryTotals,
   getPriceBounds,
@@ -13,6 +16,8 @@ import { advanceToNextDay, createInitialGameState } from "./state/game-state.js"
 import { loadSnapshot, resetGame, saveSnapshot } from "./state/save-manager.js";
 import { simulateDailySales } from "./engine/sales-engine.js";
 import { getFinanceReport } from "./engine/finance-engine.js";
+import { getFinalReport } from "./engine/scoring-engine.js";
+import { describeUpgradeEffect, purchaseUpgrade } from "./engine/upgrade-engine.js";
 
 const storage = window.localStorage;
 const productList = document.querySelector("#product-list");
@@ -20,6 +25,21 @@ const purchaseHistory = document.querySelector("#purchase-history");
 const visitHistory = document.querySelector("#visit-history");
 const salesHistory = document.querySelector("#sales-history");
 const salesByProduct = document.querySelector("#sales-by-product");
+const upgradeList = document.querySelector("#upgrade-list");
+const eventElements = {
+  name: document.querySelector("#event-name"),
+  effect: document.querySelector("#event-effect")
+};
+const finalElements = {
+  section: document.querySelector("#final-report"),
+  notice: document.querySelector("#final-report-notice"),
+  rank: document.querySelector("#final-rank"),
+  score: document.querySelector("#final-score"),
+  performance: document.querySelector("#final-performance"),
+  breakdown: document.querySelector("#final-score-breakdown"),
+  upgrades: document.querySelector("#final-upgrades"),
+  trend: document.querySelector("#final-trend")
+};
 const financeElements = {
   notice: document.querySelector("#finance-notice"),
   dailyPnl: document.querySelector("#finance-daily-pnl"),
@@ -440,6 +460,153 @@ function renderFinance() {
   renderFinanceHistory(report);
 }
 
+function getUpgradeAvailability(upgrade) {
+  if (!state) {
+    return { available: false, message: "Initialize a game to see availability." };
+  }
+  const purchase = state.ownedUpgrades.find((entry) => entry.upgradeId === upgrade.upgradeId);
+  if (purchase) {
+    return {
+      available: false,
+      message: purchase.effectiveDay <= state.shop.currentDay
+        ? `Owned · active from Day ${purchase.effectiveDay}.`
+        : `Purchased · activates on Day ${purchase.effectiveDay}.`
+    };
+  }
+  if (state.shop.currentDay >= gameConfig.durationDays) {
+    return { available: false, message: "Unavailable on Day 30." };
+  }
+  if (state.shop.phase !== "closing") {
+    return { available: false, message: "Available to purchase during closing." };
+  }
+  if (state.shop.outstandingExpenses > 0) {
+    return { available: false, message: "Blocked while expenses are outstanding." };
+  }
+  if (state.shop.cash < upgrade.cost) {
+    return { available: false, message: "Insufficient cash." };
+  }
+  return {
+    available: true,
+    message: `Available · activates on Day ${state.shop.currentDay + 1}.`
+  };
+}
+
+function renderUpgrades() {
+  upgradeList.replaceChildren();
+  for (const upgrade of upgrades) {
+    const availability = getUpgradeAvailability(upgrade);
+    const card = document.createElement("article");
+    card.className = "upgrade-card";
+    const heading = document.createElement("h3");
+    heading.textContent = upgrade.name;
+    const effect = document.createElement("p");
+    effect.textContent = describeUpgradeEffect(upgrade);
+    const cost = document.createElement("p");
+    cost.className = "upgrade-cost";
+    cost.textContent = `Cost: ${formatBaht(upgrade.cost)}`;
+    const status = document.createElement("p");
+    status.className = "upgrade-status";
+    status.textContent = availability.message;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Buy upgrade";
+    button.dataset.upgradeId = upgrade.upgradeId;
+    button.disabled = !availability.available;
+    card.append(heading, effect, cost, status, button);
+    upgradeList.append(card);
+  }
+}
+
+function renderFinalReport() {
+  finalElements.section.hidden = state?.shop.phase !== "finished";
+  if (finalElements.section.hidden) {
+    return;
+  }
+  const report = getFinalReport(state);
+  if (!report) {
+    finalElements.notice.textContent = "Final report could not be calculated from the saved game state.";
+    finalElements.rank.textContent = "";
+    finalElements.score.textContent = "";
+    renderFinanceList(finalElements.performance, [["Status", "Report unavailable"]]);
+    renderFinanceList(finalElements.breakdown, [["Status", "Score unavailable"]]);
+    finalElements.upgrades.replaceChildren();
+    finalElements.trend.replaceChildren();
+    return;
+  }
+
+  finalElements.notice.textContent = report.financeHistoryComplete
+    ? "Financial history is complete for all 30 days."
+    : `Financial history is incomplete. Finance totals start on Day ${report.financeStartDay}; full-run ROI and an overall financial score are unavailable.`;
+  finalElements.rank.textContent = report.score.available
+    ? `Achievement · ${report.score.rank}`
+    : "Achievement not assigned";
+  finalElements.score.textContent = report.score.available
+    ? `Score · ${report.score.score} / 100`
+    : "Overall score unavailable";
+
+  const finance = report.finance;
+  renderFinanceList(finalElements.performance, [
+    ["Revenue", formatBaht(finance.revenue)],
+    ["COGS", formatBaht(finance.cogs)],
+    ["Operating profit", formatBaht(finance.operatingProfit)],
+    ["Cash", formatBaht(finance.cash)],
+    ["Inventory value", formatBaht(finance.inventoryValue)],
+    ["Outstanding expenses", formatBaht(finance.outstandingExpenses)],
+    ["Upgrade book value", formatBaht(finance.upgradeBookValue)],
+    ["Net assets", formatBaht(finance.netAssets)],
+    ["ROI", finance.roi === null ? "N/A — incomplete history" : formatRate(finance.roi)],
+    ["Visitors", String(report.totalVisitors)],
+    ["Conversion", formatRate(report.conversionRate)],
+    ["Stockout rate", formatRate(report.stockoutRate)],
+    ["Estimated packaging avoided", formatPackaging(report.packagingAvoidedGrams)],
+    ["Final reputation", `${report.reputation} / 100`]
+  ]);
+  const breakdown = report.score.breakdown;
+  renderFinanceList(finalElements.breakdown, [
+    ["Financial", breakdown.financial === null ? "N/A — incomplete history" : `${breakdown.financial.toFixed(1)} / ${gameConfig.scoringWeights.financial}`],
+    ["Environment", `${breakdown.environment.toFixed(1)} / ${gameConfig.scoringWeights.environment}`],
+    ["Reputation", `${breakdown.reputation.toFixed(1)} / ${gameConfig.scoringWeights.reputation}`],
+    ["Development", `${breakdown.development.toFixed(1)} / ${gameConfig.scoringWeights.development}`]
+  ]);
+
+  finalElements.upgrades.replaceChildren();
+  if (report.upgrades.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No upgrades purchased.";
+    finalElements.upgrades.append(item);
+  } else {
+    for (const upgrade of report.upgrades) {
+      const item = document.createElement("li");
+      item.textContent = `${upgrade.name} · purchased Day ${upgrade.purchasedDay}, active from Day ${upgrade.effectiveDay}`;
+      finalElements.upgrades.append(item);
+    }
+  }
+
+  finalElements.trend.replaceChildren();
+  if (report.dailyTrend.length === 0) {
+    appendEmptyRow(finalElements.trend, 6, "No complete finance summaries are available.");
+  } else {
+    for (const summary of report.dailyTrend) {
+      const row = document.createElement("tr");
+      const event = events.find((entry) => entry.eventId === summary.eventId);
+      const values = [
+        summary.day,
+        event?.name || summary.eventId || "Legacy",
+        formatBaht(summary.revenue),
+        formatBaht(summary.operatingProfit),
+        formatBaht(summary.closingCash),
+        summary.visitors
+      ];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        row.append(cell);
+      }
+      finalElements.trend.append(row);
+    }
+  }
+}
+
 function render() {
   const inventoryTotals = state ? getInventoryTotals(state) : { quantity: 0, inventoryValue: 0 };
   stateElements.day.textContent = state ? `${state.shop.currentDay} / 30` : "—";
@@ -451,12 +618,21 @@ function render() {
     ? `${inventoryTotals.quantity} / ${state.shop.storageCapacity} units`
     : `0 / 100 units`;
   stateElements.inventoryValue.textContent = formatBaht(inventoryTotals.inventoryValue);
+  const currentEvent = state
+    ? events.find((event) => event.eventId === state.shop.activeEventId)
+    : null;
+  eventElements.name.textContent = currentEvent?.name || "Initialize a game to reveal the event.";
+  eventElements.effect.textContent = currentEvent
+    ? describeEventEffects(currentEvent)
+    : "";
   productList.innerHTML = products.map(renderProduct).join("");
   renderHistory();
   renderSalesResults();
   renderVisitHistory();
   renderSalesHistory();
   renderFinance();
+  renderUpgrades();
+  renderFinalReport();
   openShopButton.disabled = !state || state.shop.phase !== "planning";
   nextDayButton.disabled = !state || state.shop.phase !== "closing";
 
@@ -466,13 +642,12 @@ function render() {
     phaseMessage.textContent = state.shop.phase === "closing"
       ? "Today's shop is closed. Review the results, then continue to the next day."
       : state.shop.phase === "finished"
-        ? "Day 30 is complete. Final reporting is planned for a later milestone."
+        ? "Day 30 is complete. Review your final report or start again with confirmation."
         : "A shop simulation is already in progress.";
   } else if (state.shop.outstandingExpenses > 0) {
     phaseMessage.textContent = `Purchases are blocked while ${formatBaht(state.shop.outstandingExpenses)} in expenses remain outstanding. Prices can still be changed before opening.`;
   } else {
-    const activeEvent = events.find((event) => event.eventId === state.shop.activeEventId);
-    phaseMessage.textContent = `Planning · ${activeEvent?.name || state.shop.activeEventId}. Adjust stock and prices, then open the shop.`;
+    phaseMessage.textContent = "Planning · review today's event, adjust stock and prices, then open the shop.";
   }
 }
 
@@ -494,6 +669,7 @@ function startNewGame() {
 }
 
 document.querySelector("#new-game").addEventListener("click", startNewGame);
+document.querySelector("#play-again").addEventListener("click", startNewGame);
 
 openShopButton.addEventListener("click", () => {
   if (!state) {
@@ -525,6 +701,22 @@ nextDayButton.addEventListener("click", () => {
   const nextDay = result.state.shop.currentDay;
   const activeEvent = events.find((event) => event.eventId === result.state.shop.activeEventId);
   persistCandidate(result.state, `Day ${nextDay} planning started. Today's event: ${activeEvent?.name || result.state.shop.activeEventId}.`);
+});
+
+upgradeList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-upgrade-id]");
+  if (!button || !state) {
+    return;
+  }
+  const result = purchaseUpgrade(state, button.dataset.upgradeId);
+  if (!result.ok) {
+    showValidation(result.error);
+    return;
+  }
+  persistCandidate(
+    result.state,
+    `${result.upgrade.name} purchased. It activates on Day ${result.purchase.effectiveDay}.`
+  );
 });
 
 document.querySelector("#reset-game").addEventListener("click", () => {

@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Little Refill — Finance Engine</title>
+    <title>Little Refill — Events, Upgrades &amp; Scoring</title>
     <link rel="stylesheet" href="./src/styles.css">
   </head>
   <body>
     <main class="page-shell">
       <header class="page-header">
         <div>
-          <p class="eyebrow">Refill Shop Tycoon · M04</p>
+          <p class="eyebrow">Refill Shop Tycoon · M05</p>
           <h1>Little Refill</h1>
-          <p class="subheading">Customer, sales &amp; finance test screen</p>
+          <p class="subheading">Events, upgrades &amp; scoring test screen</p>
         </div>
         <div class="header-actions">
           <button id="new-game" type="button">New game</button>
@@ -36,6 +36,52 @@
       </section>
       <p id="phase-message" class="helper-message"></p>
 
+      <section class="event-panel" aria-labelledby="event-heading">
+        <h2 id="event-heading">Today's event</h2>
+        <strong id="event-name">—</strong>
+        <p id="event-effect" class="helper-message"></p>
+      </section>
+
+      <section id="final-report" class="history-section final-report" aria-labelledby="final-report-heading" hidden>
+        <h2 id="final-report-heading">Your First 30 Days</h2>
+        <p id="final-report-notice" class="helper-message"></p>
+        <div class="final-score-panel">
+          <p id="final-rank" class="final-rank"></p>
+          <strong id="final-score" class="final-score"></strong>
+        </div>
+        <div class="finance-grid">
+          <article class="finance-panel">
+            <h3>Final performance</h3>
+            <dl id="final-performance" class="finance-list"></dl>
+          </article>
+          <article class="finance-panel">
+            <h3>Score breakdown</h3>
+            <dl id="final-score-breakdown" class="finance-list"></dl>
+          </article>
+          <article class="finance-panel">
+            <h3>Upgrades</h3>
+            <ul id="final-upgrades" class="final-upgrade-list"></ul>
+          </article>
+        </div>
+        <h3>Thirty-day performance trend</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Event</th>
+                <th scope="col">Revenue</th>
+                <th scope="col">Operating profit</th>
+                <th scope="col">Closing cash</th>
+                <th scope="col">Visitors</th>
+              </tr>
+            </thead>
+            <tbody id="final-trend"></tbody>
+          </table>
+        </div>
+        <button id="play-again" type="button">Play Again</button>
+      </section>
+
       <section class="history-section" aria-labelledby="daily-results-heading">
         <h2 id="daily-results-heading">Current day sales results</h2>
         <p id="sales-summary-note" class="helper-message">Open the shop to simulate today's visitors. Sale receipts can settle existing expenses; remaining liabilities and today's operating expenses settle at close.</p>
@@ -58,6 +104,12 @@
             <tbody id="sales-by-product"></tbody>
           </table>
         </div>
+      </section>
+
+      <section class="history-section" aria-labelledby="upgrades-heading">
+        <h2 id="upgrades-heading">Shop upgrades</h2>
+        <p class="helper-message">Preview anytime; purchase during closing on Days 1–29. Upgrades activate the following day.</p>
+        <div id="upgrade-list" class="upgrade-grid"></div>
       </section>
 
       <section class="history-section" aria-labelledby="finance-heading">

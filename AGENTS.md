@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-The V1 design is approved. M01–M03 are merged into `main`; M03 is approved. The current authorized milestone is M04 (Finance Engine), on `feature/m04-finance-engine`. Implement only M04; stop for owner review before beginning M05.
+The V1 design is approved. M01–M04 are merged into `main`. M05 (Events, Upgrades & Scoring) is implemented on `feature/m05-events-upgrades-scoring` and awaiting owner review. Do not begin M06 until the owner approves M05.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.
