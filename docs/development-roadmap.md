@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Current milestone:** M06 UI/UX & Artwork, implemented on `feature/m06-ui-ux-artwork` and awaiting owner review. M01–M05 are merged into `main`; do not begin M07 before owner approval. Estimates are provisional, excluding major art rework and approval delays.
+**Current status:** M06 UI/UX & Artwork is complete and included in `main` and the `v0.6.1-portfolio-baseline` tag. Portfolio release preparation is limited to documentation and a baseline-pinned manual deployment workflow; Pages setup and public release await owner approval. M07 has not started and requires owner approval. Estimates are provisional, excluding major art rework and approval delays.
 
 | Milestone | Effort | Deliverable | Gate |
 |---|---:|---|---|
@@ -10,9 +10,9 @@
 | M03 Customer/sales | complete; merged | Seeded daily simulator, visit/sale ledger, partial event snapshots, sales UI | Merged into `main` at `7dc24fe`; 32 regression tests pass |
 | M04 Finance | complete; merged and approved | Daily summaries, P&L, cash flow, debt settlement and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable); 42 regression tests pass |
 | M05 Upgrades, events, score | complete; merged | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 50 regression tests pass |
-| M06 UI and accessibility | implemented; review pending | Five responsive views, atomic Quick Restock, paginated history, finance visualizations, temporary original SVG art | NFR01, NFR03–04, NFR06–07, AC19; 56 regression tests and browser smoke checks pass |
-| M07 Testing and balancing | 4–6 h | Full regression, seeded strategy simulation, playtest evidence | All AC/REC/NFR, documented balancing review |
-| M08 Publish and feedback | 1–2 h | Static build, release notes and hosting guide | Owner approves release and license/visibility |
+| M06 UI and accessibility | complete; merged | Five responsive views, atomic Quick Restock, paginated history, finance visualizations, temporary original SVG art | NFR01, NFR03–04, NFR06–07, AC19; 56 regression tests and browser smoke checks pass |
+| M07 Testing and balancing | not started; 4–6 h estimate | Full regression, seeded strategy simulation, playtest evidence | Owner approval; all AC/REC/NFR and documented balancing review |
+| M08 Publish and feedback | not started; 1–2 h estimate | Static deployment, release notes and hosting guide | Owner approves release and license/visibility |
 
 Total M01–M08: 24–36 hours. Suggested schedule: Week 1 domain engine and tests, Week 2 complete playable app, Week 3 balancing, visual polish and release. With a day job, time-box 8–12 hours/week; defer polish if necessary but not accounting integrity or required tests.
 
