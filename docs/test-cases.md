@@ -1,6 +1,6 @@
 # Acceptance Criteria and Test Cases
 
-**Status:** Designed, not executed. All acceptance checks must pass before release. Use seeded RNG or controlled draws for deterministic tests. Currency examples are THB; assertions use integer satang.
+**Status:** Acceptance criteria for V1. M01 and M02 automated coverage and execution evidence are tracked in [README](../README.md); remaining checks are not run. All acceptance checks must pass before release. Use seeded RNG or controlled draws for deterministic tests. Currency examples are THB; assertions use integer satang.
 
 ## Functional acceptance
 

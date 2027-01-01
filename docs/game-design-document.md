@@ -1,6 +1,6 @@
 # Game Design Document — V1.0
 
-**Status:** Proposed design baseline, 2027-01-01. No source code or playtest results. See [Business Rules](business-rules.md) for normative mechanics.
+**Status:** Approved V1 design baseline, 2027-01-01. Economic parameters remain unvalidated and no playtest results exist. See [Business Rules](business-rules.md) for normative mechanics.
 
 ## 1. Vision
 

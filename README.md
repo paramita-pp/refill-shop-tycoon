@@ -2,7 +2,7 @@
 
 A cozy, turn-based browser game about running a small refill shop, balancing business performance with estimated packaging waste avoided.
 
-**Status:** M01 project setup and game-state foundation implemented; V1 is not yet a playable game or playtested.
+**Status:** M01 is merged; M02 inventory and pricing is implemented on `feature/m02-inventory-pricing` and awaiting review. V1 is not yet a complete playable game or playtested.
 **Platform:** Desktop and mobile browsers.  
 **Game length:** 30 simulated days, targeting 15–30 minutes per run.  
 **Language:** English.  
@@ -22,7 +22,7 @@ A cozy, turn-based browser game about running a small refill shop, balancing bus
 
 ## Run locally
 
-This is the M01 project setup and game-state foundation. Inventory purchasing, pricing, sales simulation, finance, upgrades, scoring, and the complete game UI are not implemented.
+The current branch implements M02 inventory purchasing and price adjustment. Customer sales simulation, finance reporting, upgrades, scoring, and the complete game UI are not implemented.
 
 Requirements:
 
@@ -37,7 +37,7 @@ npm run dev
 
 If Windows blocks `npm.ps1` execution, use `npm.cmd run dev` instead. The test command can similarly use `npm.cmd test`.
 
-Open <http://localhost:4173>. Initialize creates a saved Day 1 planning state; refresh restores the saved state. Reset saved game asks for confirmation and removes only this game's save. The page displays the M01 state as JSON for setup verification.
+Open <http://localhost:4173>. Initialize creates a saved Day 1 planning state; refresh restores the saved state. Use the inventory controls to purchase stock and adjust selling prices. Reset saved game asks for confirmation and removes only this game's save.
 
 Run automated tests:
 
@@ -53,7 +53,15 @@ The initial state follows BR01 and the GDD: Day 1 planning, ฿5,000 (500,000 sa
 
 M01 coverage in `tests/game-state.test.js` includes AC01, AC18, AC19–20, AC23–24, AC26, AC43, and AC47, plus phase-boundary, RNG persistence, and save-failure checks. Run with `npm test` (`npm.cmd test` on Windows if PowerShell blocks the npm script shim). Latest recorded result: 9/9 passing. A browser smoke test also verified initialization, refresh/restore, cancelling reset, confirming reset, and persistence of the reset after refresh. These checks do not replace a full-game browser/playability test.
 
-Known M01 limitations: phase transitions are domain functions and are not yet a complete interactive game loop; no purchase, sales, finance, upgrade, or final-report behavior exists. Save data is local to the browser and is not synced or backed up. AC02–17, AC21–22, AC25, AC27–42, AC44–46, AC48, REC01–10, and NFR01–08 remain unverified/out of M01 scope.
+Known M01 limitations: phase transitions are domain functions and are not yet a complete interactive game loop. Save data is local to the browser and is not synced or backed up.
+
+## M02 review evidence
+
+M02 coverage includes AC02–06, AC11, AC14, AC19, AC27, AC33, and REC01–03. Tests cover purchase validation and atomic rejection, price boundaries, event-adjusted supplier cost and satang rounding, weighted-average costing, COGS allocation, snapshot persistence, and invalid save state. The full suite passes 19/19 tests, including all 9 M01 regressions. A browser smoke test verified purchase, price adjustment, the below-cost warning, transaction history, and refresh restoration.
+
+Manual test: run `npm.cmd run dev`, open <http://localhost:4173>, click **New game**, buy 10 Rice, and confirm cash is ฿4,700 and inventory value is ฿300. Set Rice price to ฿23 to see the below-cost warning; try ฿22 to see validation. Refresh and verify quantity, price, and purchase history persist.
+
+Known M02 limitations: the page is a functional test UI, not the finished game. It uses the current day’s persisted supplier cost multiplier but does not generate or select events. Customer demand, daily sales simulation, finance reports, upgrades, scoring, broad mobile/browser compatibility, and playtesting remain out of scope. M03 has not started.
 
 ## Original design and limitations
 

@@ -22,6 +22,7 @@ const server = http.createServer(async (request, response) => {
     const contentType = {
       ".html": "text/html",
       ".js": "text/javascript",
+      ".css": "text/css",
       ".json": "application/json"
     }[extension] || "application/octet-stream";
     response.writeHead(200, { "Content-Type": contentType });

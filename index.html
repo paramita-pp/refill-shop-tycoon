@@ -3,16 +3,64 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Little Refill</title>
+    <title>Little Refill — Inventory & Pricing</title>
+    <link rel="stylesheet" href="./src/styles.css">
   </head>
   <body>
-    <main>
-      <h1>Little Refill</h1>
-      <p>M01 project setup and game-state foundation. Gameplay systems are not implemented yet.</p>
-      <p id="app-status" role="status" aria-live="polite"></p>
-      <button id="new-game" type="button">Initialize new game state</button>
-      <button id="reset-game" type="button">Reset saved game</button>
-      <pre id="state-output" aria-live="polite"></pre>
+    <main class="page-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Refill Shop Tycoon · M02</p>
+          <h1>Little Refill</h1>
+          <p class="subheading">Inventory &amp; Pricing test screen</p>
+        </div>
+        <div class="header-actions">
+          <button id="new-game" type="button">New game</button>
+          <button id="reset-game" class="button-secondary" type="button">Reset saved game</button>
+        </div>
+      </header>
+
+      <p id="app-status" class="status-message" role="status" aria-live="polite"></p>
+      <p id="validation-message" class="validation-message" role="alert" aria-live="assertive"></p>
+
+      <section class="summary-panel" aria-label="Current shop summary">
+        <div class="summary-item"><span>Day</span><strong id="current-day">—</strong></div>
+        <div class="summary-item"><span>Phase</span><strong id="current-phase">—</strong></div>
+        <div class="summary-item"><span>Available cash</span><strong id="available-cash">—</strong></div>
+        <div class="summary-item"><span>Outstanding expenses</span><strong id="outstanding-expenses">—</strong></div>
+        <div class="summary-item"><span>Storage used</span><strong id="storage-usage">—</strong></div>
+        <div class="summary-item"><span>Total inventory value</span><strong id="inventory-value">—</strong></div>
+      </section>
+      <p id="purchase-block-message" class="helper-message"></p>
+
+      <section aria-labelledby="products-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="products-heading">Products</h2>
+            <p>Costs and balances are shown from the current game state.</p>
+          </div>
+        </div>
+        <div id="product-list" class="product-grid"></div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-heading">
+        <h2 id="history-heading">Purchase transaction history</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Product</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit cost</th>
+                <th scope="col">Purchase total</th>
+                <th scope="col">Transaction ID</th>
+              </tr>
+            </thead>
+            <tbody id="purchase-history"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
     <script type="module" src="./src/main.js"></script>
   </body>

@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-This repository contains a proposed design baseline only. Do not implement game code until the owner explicitly approves the design and implementation milestone. First read README.md and all documents under docs/.
+The V1 design is approved. M01 (Project Setup & Game State) is merged into `main`. The current authorized milestone is M02 (Inventory & Pricing Engine), on `feature/m02-inventory-pricing`. Implement only M02; stop for owner review before beginning M03.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.
