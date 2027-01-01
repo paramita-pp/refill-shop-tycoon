@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-The V1 design is approved. M01 (Project Setup & Game State) is merged into `main`. The current authorized milestone is M02 (Inventory & Pricing Engine), on `feature/m02-inventory-pricing`. Implement only M02; stop for owner review before beginning M03.
+The V1 design is approved. M01 and M02 are merged into `main`. M02 has owner approval. The current authorized milestone is M03 (Customer & Sales Simulation), on `feature/m03-customer-sales`. Implement only M03; stop for owner review before beginning M04.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.

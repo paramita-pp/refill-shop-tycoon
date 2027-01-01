@@ -1,3 +1,5 @@
+import customers from "./config/customers.json" with { type: "json" };
+import events from "./config/events.json" with { type: "json" };
 import products from "./config/products.json" with { type: "json" };
 import {
   getInventoryTotals,
@@ -7,22 +9,39 @@ import {
   purchaseInventory,
   setSellingPrice
 } from "./engine/inventory-engine.js";
-import { createInitialGameState } from "./state/game-state.js";
+import { advanceToNextDay, createInitialGameState } from "./state/game-state.js";
 import { loadSnapshot, resetGame, saveSnapshot } from "./state/save-manager.js";
+import { simulateDailySales } from "./engine/sales-engine.js";
 
 const storage = window.localStorage;
 const productList = document.querySelector("#product-list");
 const purchaseHistory = document.querySelector("#purchase-history");
+const visitHistory = document.querySelector("#visit-history");
+const salesHistory = document.querySelector("#sales-history");
+const salesByProduct = document.querySelector("#sales-by-product");
 const status = document.querySelector("#app-status");
 const validationMessage = document.querySelector("#validation-message");
-const purchaseBlockMessage = document.querySelector("#purchase-block-message");
+const phaseMessage = document.querySelector("#phase-message");
+const openShopButton = document.querySelector("#open-shop");
+const nextDayButton = document.querySelector("#next-day");
 const stateElements = {
   day: document.querySelector("#current-day"),
   phase: document.querySelector("#current-phase"),
   cash: document.querySelector("#available-cash"),
   outstanding: document.querySelector("#outstanding-expenses"),
   storage: document.querySelector("#storage-usage"),
-  inventoryValue: document.querySelector("#inventory-value")
+  inventoryValue: document.querySelector("#inventory-value"),
+  reputation: document.querySelector("#shop-reputation")
+};
+const salesElements = {
+  visitors: document.querySelector("#daily-visitors"),
+  buyers: document.querySelector("#daily-buyers"),
+  nonBuyers: document.querySelector("#daily-non-buyers"),
+  conversion: document.querySelector("#daily-conversion"),
+  stockoutRate: document.querySelector("#daily-stockout-rate"),
+  revenue: document.querySelector("#daily-revenue"),
+  cogs: document.querySelector("#daily-cogs"),
+  packaging: document.querySelector("#daily-packaging")
 };
 let state = null;
 
@@ -35,6 +54,14 @@ function formatBaht(satang) {
     minimumFractionDigits: Number.isInteger(satang) ? 2 : 4,
     maximumFractionDigits: decimals
   })}`;
+}
+
+function formatRate(rate) {
+  return rate === null ? "N/A" : `${(rate * 100).toFixed(1)}%`;
+}
+
+function formatPackaging(grams) {
+  return grams >= 1000 ? `${(grams / 1000).toFixed(2)} kg` : `${grams} g`;
 }
 
 function showValidation(message) {
@@ -143,27 +170,157 @@ function renderHistory() {
   }
 }
 
+function appendEmptyRow(tbody, colspan, message) {
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+  cell.className = "empty-history";
+  cell.colSpan = colspan;
+  cell.textContent = message;
+  row.append(cell);
+  tbody.append(row);
+}
+
+function renderSalesResults() {
+  const dayNumber = state?.shop.currentDay;
+  const day = state?.days.find((record) => record.day === dayNumber);
+  const visits = state?.visits.filter((visit) => visit.day === dayNumber) || [];
+  const sales = state?.sales.filter((sale) => sale.day === dayNumber) || [];
+  const visitorCount = day?.visitorCount;
+  const buyingCustomers = visits.filter((visit) => visit.outcome === "purchased").length;
+  const nonBuyingCustomers = visitorCount === null || visitorCount === undefined
+    ? null
+    : visitorCount - buyingCustomers;
+  const stockoutVisits = visits.filter((visit) => visit.outcome === "stockout").length;
+  const revenue = sales.reduce((sum, sale) => sum + sale.revenue, 0);
+  const cogs = sales.reduce((sum, sale) => sum + sale.cogs, 0);
+  const packaging = sales.reduce((sum, sale) => sum + sale.wasteSavedGrams, 0);
+
+  salesElements.visitors.textContent = visitorCount ?? "—";
+  salesElements.buyers.textContent = visitorCount === null || visitorCount === undefined ? "—" : buyingCustomers;
+  salesElements.nonBuyers.textContent = nonBuyingCustomers ?? "—";
+  salesElements.conversion.textContent = visitorCount === null || visitorCount === undefined
+    ? "—"
+    : formatRate(visitorCount === 0 ? null : buyingCustomers / visitorCount);
+  salesElements.stockoutRate.textContent = visitorCount === null || visitorCount === undefined
+    ? "—"
+    : formatRate(visitorCount === 0 ? null : stockoutVisits / visitorCount);
+  salesElements.revenue.textContent = visitorCount === null || visitorCount === undefined ? "—" : formatBaht(revenue);
+  salesElements.cogs.textContent = visitorCount === null || visitorCount === undefined ? "—" : formatBaht(cogs);
+  salesElements.packaging.textContent = visitorCount === null || visitorCount === undefined
+    ? "—"
+    : formatPackaging(packaging);
+
+  salesByProduct.replaceChildren();
+  for (const product of products) {
+    const quantity = sales
+      .filter((sale) => sale.productId === product.productId)
+      .reduce((sum, sale) => sum + sale.quantity, 0);
+    const row = document.createElement("tr");
+    const nameCell = document.createElement("td");
+    const quantityCell = document.createElement("td");
+    nameCell.textContent = product.name;
+    quantityCell.textContent = String(visitorCount === null || visitorCount === undefined ? "—" : quantity);
+    row.append(nameCell, quantityCell);
+    salesByProduct.append(row);
+  }
+}
+
+function renderVisitHistory() {
+  visitHistory.replaceChildren();
+  const visits = state?.visits || [];
+  if (visits.length === 0) {
+    appendEmptyRow(visitHistory, 8, "No customer visits recorded.");
+    return;
+  }
+  const segmentsById = new Map(customers.segments.map((segment) => [segment.segmentId, segment.name]));
+  const outcomeLabels = {
+    stockout: "Stockout",
+    price_rejected: "Price rejected",
+    probability_rejected: "Probability rejected",
+    purchased: "Purchased"
+  };
+  for (const visit of visits) {
+    const product = products.find((entry) => entry.productId === visit.productId);
+    const row = document.createElement("tr");
+    const values = [
+      visit.day,
+      visit.sequence,
+      segmentsById.get(visit.segmentId) || visit.segmentId,
+      product?.name || visit.productId,
+      outcomeLabels[visit.outcome] || visit.outcome,
+      visit.requestedQuantity ?? "—",
+      visit.soldQuantity,
+      visit.unmetRequestedUnits
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    visitHistory.append(row);
+  }
+}
+
+function renderSalesHistory() {
+  salesHistory.replaceChildren();
+  const transactions = state?.sales || [];
+  if (transactions.length === 0) {
+    appendEmptyRow(salesHistory, 7, "No sales recorded.");
+    return;
+  }
+  for (const transaction of transactions) {
+    const product = products.find((entry) => entry.productId === transaction.productId);
+    const row = document.createElement("tr");
+    const values = [
+      transaction.day,
+      product?.name || transaction.productId,
+      transaction.quantity,
+      formatBaht(transaction.unitPrice),
+      formatBaht(transaction.revenue),
+      formatBaht(transaction.cogs),
+      transaction.saleId
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = String(value);
+      row.append(cell);
+    }
+    salesHistory.append(row);
+  }
+}
+
 function render() {
   const inventoryTotals = state ? getInventoryTotals(state) : { quantity: 0, inventoryValue: 0 };
   stateElements.day.textContent = state ? `${state.shop.currentDay} / 30` : "—";
   stateElements.phase.textContent = state ? state.shop.phase : "—";
   stateElements.cash.textContent = state ? formatBaht(state.shop.cash) : "—";
   stateElements.outstanding.textContent = state ? formatBaht(state.shop.outstandingExpenses) : "—";
+  stateElements.reputation.textContent = state ? `${state.shop.reputation} / 100` : "—";
   stateElements.storage.textContent = state
     ? `${inventoryTotals.quantity} / ${state.shop.storageCapacity} units`
     : `0 / 100 units`;
   stateElements.inventoryValue.textContent = formatBaht(inventoryTotals.inventoryValue);
   productList.innerHTML = products.map(renderProduct).join("");
   renderHistory();
+  renderSalesResults();
+  renderVisitHistory();
+  renderSalesHistory();
+  openShopButton.disabled = !state || state.shop.phase !== "planning";
+  nextDayButton.disabled = !state || state.shop.phase !== "closing";
 
   if (!state) {
-    purchaseBlockMessage.textContent = "Initialize a new game to enable inventory and price actions.";
+    phaseMessage.textContent = "Initialize a new game to enable inventory, pricing, and sales simulation.";
   } else if (state.shop.phase !== "planning") {
-    purchaseBlockMessage.textContent = "Inventory purchasing and price changes are locked outside planning.";
+    phaseMessage.textContent = state.shop.phase === "closing"
+      ? "Today's shop is closed. Review the results, then continue to the next day."
+      : state.shop.phase === "finished"
+        ? "Day 30 is complete. Final reporting is planned for a later milestone."
+        : "A shop simulation is already in progress.";
   } else if (state.shop.outstandingExpenses > 0) {
-    purchaseBlockMessage.textContent = `Purchases are blocked while ${formatBaht(state.shop.outstandingExpenses)} in expenses remain outstanding. Price changes are still available.`;
+    phaseMessage.textContent = `Purchases are blocked while ${formatBaht(state.shop.outstandingExpenses)} in expenses remain outstanding. Prices can still be changed before opening.`;
   } else {
-    purchaseBlockMessage.textContent = "";
+    const activeEvent = events.find((event) => event.eventId === state.shop.activeEventId);
+    phaseMessage.textContent = `Planning · ${activeEvent?.name || state.shop.activeEventId}. Adjust stock and prices, then open the shop.`;
   }
 }
 
@@ -185,6 +342,38 @@ function startNewGame() {
 }
 
 document.querySelector("#new-game").addEventListener("click", startNewGame);
+
+openShopButton.addEventListener("click", () => {
+  if (!state) {
+    showValidation("Initialize a new game before opening the shop.");
+    return;
+  }
+  const result = simulateDailySales(state);
+  if (!result.ok) {
+    showValidation(result.error);
+    return;
+  }
+  const { visitors, buyingCustomers } = result.metrics;
+  persistCandidate(
+    result.state,
+    `Day ${state.shop.currentDay} closed: ${visitors} visitors, ${buyingCustomers} buying customers.`
+  );
+});
+
+nextDayButton.addEventListener("click", () => {
+  if (!state) {
+    showValidation("Initialize a new game before advancing.");
+    return;
+  }
+  const result = advanceToNextDay(state);
+  if (!result.ok) {
+    showValidation(result.error);
+    return;
+  }
+  const nextDay = result.state.shop.currentDay;
+  const activeEvent = events.find((event) => event.eventId === result.state.shop.activeEventId);
+  persistCandidate(result.state, `Day ${nextDay} planning started. Today's event: ${activeEvent?.name || result.state.shop.activeEventId}.`);
+});
 
 document.querySelector("#reset-game").addEventListener("click", () => {
   const confirmed = window.confirm("Delete this game's saved state? This cannot be undone.");
@@ -245,7 +434,7 @@ if (loaded.ok) {
   state = loaded.state;
   status.textContent = `Saved game restored: Day ${state.shop.currentDay}, ${state.shop.phase}.`;
 } else if (loaded.error === "No save found.") {
-  status.textContent = "M02 inventory and pricing is ready. Initialize a game to begin.";
+  status.textContent = "M03 customer and sales simulation is ready. Initialize a game to begin.";
 } else {
   status.textContent = `Save could not be restored: ${loaded.error}`;
 }
