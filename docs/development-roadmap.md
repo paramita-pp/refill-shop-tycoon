@@ -9,7 +9,7 @@
 | M02 Inventory and price | complete; merged and approved | Purchases, price rules, weighted average, validations | AC02–06, AC11, AC14, AC19, AC27, AC33, REC01–03 |
 | M03 Customer/sales | complete; merged | Seeded daily simulator, visit/sale ledger, partial event snapshots, sales UI | Merged into `main` at `7dc24fe`; 32 regression tests pass |
 | M04 Finance | complete; merged and approved | Daily summaries, P&L, cash flow, debt settlement and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable); 42 regression tests pass |
-| M05 Upgrades, events, score | implemented; review pending | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 49 regression tests pass |
+| M05 Upgrades, events, score | implemented; review pending | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 50 regression tests pass |
 | M06 UI and accessibility | 4–7 h | Responsive playable web app, original/authorized art, tutorial | NFR01, NFR03–04, NFR06–07, AC19 |
 | M07 Testing and balancing | 4–6 h | Full regression, seeded strategy simulation, playtest evidence | All AC/REC/NFR, documented balancing review |
 | M08 Publish and feedback | 1–2 h | Static build, release notes and hosting guide | Owner approves release and license/visibility |

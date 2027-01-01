@@ -248,6 +248,48 @@ test("AC40-AC42: score clamps, rounds and selects the approved rank thresholds",
   assert.equal(legacy.breakdown.financial, null);
 });
 
+test("BR25: each rank threshold applies at the boundary, not below it", () => {
+  const cases = [
+    {
+      threshold: 25,
+      rank: "Small Shop Survivor",
+      belowRank: "Learning Journey",
+      at: { roi: 0.0875, packagingAvoidedGrams: 0, reputation: 95, upgradeCount: 1 },
+      below: { roi: 0.0625, packagingAvoidedGrams: 0, reputation: 95, upgradeCount: 1 }
+    },
+    {
+      threshold: 50,
+      rank: "Growing Entrepreneur",
+      belowRank: "Small Shop Survivor",
+      at: { roi: 0.5, packagingAvoidedGrams: 0, reputation: 100, upgradeCount: 4 },
+      below: { roi: 0.475, packagingAvoidedGrams: 0, reputation: 100, upgradeCount: 4 }
+    },
+    {
+      threshold: 75,
+      rank: "Community Champion",
+      belowRank: "Growing Entrepreneur",
+      at: { roi: 0.75, packagingAvoidedGrams: 10000, reputation: 100, upgradeCount: 4 },
+      below: { roi: 0.725, packagingAvoidedGrams: 10000, reputation: 100, upgradeCount: 4 }
+    },
+    {
+      threshold: 90,
+      rank: "Sustainable Tycoon",
+      belowRank: "Community Champion",
+      at: { roi: 0.75, packagingAvoidedGrams: 20000, reputation: 100, upgradeCount: 4 },
+      below: { roi: 0.725, packagingAvoidedGrams: 20000, reputation: 100, upgradeCount: 4 }
+    }
+  ];
+
+  for (const { threshold, rank, belowRank, at, below } of cases) {
+    const atResult = calculateFinalScore({ ...at, financeHistoryComplete: true });
+    const belowResult = calculateFinalScore({ ...below, financeHistoryComplete: true });
+    assert.equal(atResult.score, threshold);
+    assert.equal(atResult.rank, rank);
+    assert.equal(belowResult.score, threshold - 1);
+    assert.equal(belowResult.rank, belowRank);
+  }
+});
+
 function runFullGame(seed) {
   const storage = createMemoryStorage();
   let state = createInitialGameState({ seed, sessionId: `full-run-${seed}` });
