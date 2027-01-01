@@ -1,4 +1,5 @@
 import gameConfig from "../config/game-config.json" with { type: "json" };
+import products from "../config/products.json" with { type: "json" };
 import { VALID_PHASES } from "./game-state.js";
 
 export const SAVE_KEY = "refill-shop-tycoon.save";
@@ -30,6 +31,9 @@ export function validateSnapshot(snapshot) {
   if (!snapshot.state || typeof snapshot.state !== "object") {
     return { ok: false, error: "Malformed game state." };
   }
+  if (typeof snapshot.state.sessionId !== "string" || snapshot.state.sessionId.length === 0) {
+    return { ok: false, error: "Save contains an invalid session ID." };
+  }
   if (
     snapshot.state.schemaVersion !== snapshot.schemaVersion ||
     snapshot.state.configVersion !== snapshot.configVersion
@@ -50,6 +54,9 @@ export function validateSnapshot(snapshot) {
   if (!Number.isSafeInteger(shop.outstandingExpenses) || shop.outstandingExpenses < 0) {
     return { ok: false, error: "Save contains invalid outstanding expenses." };
   }
+  if (!Number.isSafeInteger(shop.storageCapacity) || shop.storageCapacity < 0) {
+    return { ok: false, error: "Save contains invalid storage capacity." };
+  }
   if (
     !shop.randomState ||
     shop.randomState.algorithm !== gameConfig.rngAlgorithm ||
@@ -60,11 +67,86 @@ export function validateSnapshot(snapshot) {
   ) {
     return { ok: false, error: "Save contains an unsupported random generator state." };
   }
-  if (!snapshot.state.inventory || typeof snapshot.state.inventory !== "object") {
+  const days = snapshot.state.days;
+  if (
+    !Array.isArray(days) ||
+    days.length !== shop.currentDay ||
+    days.some((day, index) => !day || day.day !== index + 1 || day.sessionId !== snapshot.state.sessionId)
+  ) {
+    return { ok: false, error: "Save contains incomplete or invalid day records." };
+  }
+  const currentDay = days[shop.currentDay - 1];
+  if (
+    !currentDay.eventApplied ||
+    !Number.isFinite(currentDay.eventApplied.purchaseCostMultiplier) ||
+    currentDay.eventApplied.purchaseCostMultiplier <= 0
+  ) {
+    return { ok: false, error: "Save contains an invalid active supplier cost multiplier." };
+  }
+  const inventory = snapshot.state.inventory;
+  const productIds = products.map((product) => product.productId);
+  if (
+    !inventory ||
+    typeof inventory !== "object" ||
+    Object.keys(inventory).length !== productIds.length ||
+    Object.keys(inventory).some((productId) => !productIds.includes(productId))
+  ) {
     return { ok: false, error: "Malformed inventory state." };
   }
-  if (!snapshot.state.days || !Array.isArray(snapshot.state.days)) {
-    return { ok: false, error: "Malformed day records." };
+  let totalQuantity = 0;
+  let totalInventoryValue = 0;
+  for (const product of products) {
+    const item = inventory[product.productId];
+    const minimumPrice = Math.ceil((product.marketPrice / 100) * gameConfig.priceMinRatio) * 100;
+    const maximumPrice = Math.floor((product.marketPrice / 100) * gameConfig.priceMaxRatio) * 100;
+    if (
+      !item ||
+      !Number.isSafeInteger(item.quantityOnHand) ||
+      item.quantityOnHand < 0 ||
+      !Number.isSafeInteger(item.inventoryValue) ||
+      item.inventoryValue < 0 ||
+      ((item.quantityOnHand === 0) !== (item.inventoryValue === 0)) ||
+      !Number.isSafeInteger(item.sellingPrice) ||
+      item.sellingPrice < minimumPrice ||
+      item.sellingPrice > maximumPrice
+    ) {
+      return { ok: false, error: `Save contains invalid inventory for ${product.productId}.` };
+    }
+    totalQuantity += item.quantityOnHand;
+    totalInventoryValue += item.inventoryValue;
+    if (
+      !Number.isSafeInteger(totalQuantity) ||
+      totalQuantity > shop.storageCapacity ||
+      !Number.isSafeInteger(totalInventoryValue)
+    ) {
+      return { ok: false, error: "Save inventory totals exceed supported values or storage capacity." };
+    }
+  }
+  if (!Array.isArray(snapshot.state.purchases)) {
+    return { ok: false, error: "Save contains invalid purchase history." };
+  }
+  const purchaseIds = new Set();
+  for (const transaction of snapshot.state.purchases) {
+    if (
+      !transaction ||
+      typeof transaction.purchaseId !== "string" ||
+      transaction.purchaseId.length === 0 ||
+      purchaseIds.has(transaction.purchaseId) ||
+      transaction.sessionId !== snapshot.state.sessionId ||
+      !Number.isInteger(transaction.day) ||
+      transaction.day < 1 ||
+      transaction.day > shop.currentDay ||
+      !productIds.includes(transaction.productId) ||
+      !Number.isSafeInteger(transaction.quantity) ||
+      transaction.quantity <= 0 ||
+      !Number.isSafeInteger(transaction.unitCost) ||
+      transaction.unitCost <= 0 ||
+      !Number.isSafeInteger(transaction.purchaseCost) ||
+      transaction.purchaseCost !== transaction.quantity * transaction.unitCost
+    ) {
+      return { ok: false, error: "Save contains invalid purchase history." };
+    }
+    purchaseIds.add(transaction.purchaseId);
   }
   return { ok: true, state: snapshot.state };
 }
@@ -72,6 +154,10 @@ export function validateSnapshot(snapshot) {
 export function saveSnapshot(storage, state) {
   try {
     const serialized = serializeSnapshot(state);
+    const validation = validateSnapshot(JSON.parse(serialized));
+    if (!validation.ok) {
+      return { ok: false, error: `Save failed validation: ${validation.error}` };
+    }
     storage.setItem(SAVE_KEY, serialized);
     return { ok: true };
   } catch (error) {

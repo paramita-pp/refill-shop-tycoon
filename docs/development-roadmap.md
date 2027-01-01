@@ -1,12 +1,12 @@
 # Development Roadmap
 
-**Current milestone:** M00 design review. No implementation has started. Estimates are provisional, excluding major art rework and approval delays.
+**Current milestone:** M02 Inventory & Pricing Engine, implemented on `feature/m02-inventory-pricing` and awaiting owner review. M01 is merged into `main`. M03 must not start before M02 review. Estimates are provisional, excluding major art rework and approval delays.
 
 | Milestone | Effort | Deliverable | Gate |
 |---|---:|---|---|
-| M00 Design approval | separate | Reviewed docs, approved assumptions | Owner confirms scope/decisions |
-| M01 Setup and state | 2–3 h | Static skeleton, config, seeded RNG, action/phase state, save contract | AC01, AC05, AC24, AC26, AC43 |
-| M02 Inventory and price | 3–4 h | Purchases, price rules, weighted average, validations | AC02–06, AC11, AC14, AC27, AC33, REC01–02 |
+| M00 Design approval | complete | V1 design approved | Owner approved |
+| M01 Setup and state | complete | Static skeleton, config, seeded RNG, action/phase state, save contract | Merged into `main`; 9 M01 tests pass |
+| M02 Inventory and price | implemented; review pending | Purchases, price rules, weighted average, validations | AC02–06, AC11, AC14, AC19, AC27, AC33, REC01–03 |
 | M03 Customer/sales | 4–6 h | Deterministic event-driven daily simulator | AC07–09, AC13, AC18, AC20, AC25–32, AC37, AC44, AC46–48 |
 | M04 Finance | 3–4 h | P&L, cash, debt, inventory and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable) |
 | M05 Upgrades, events, score | 3–4 h | Four upgrades, six events, final report model | AC15–17, AC22–23, AC38–42 |
@@ -16,7 +16,7 @@
 
 Total M01–M08: 24–36 hours. Suggested schedule: Week 1 domain engine and tests, Week 2 complete playable app, Week 3 balancing, visual polish and release. With a day job, time-box 8–12 hours/week; defer polish if necessary but not accounting integrity or required tests.
 
-## Proposed repository layout after implementation approval
+## Current and planned repository layout
 
 ```text
 refill-shop-tycoon/
@@ -29,8 +29,8 @@ refill-shop-tycoon/
     ui-wireframes.md
     test-cases.md
     development-roadmap.md
-  index.html              (future)
-  package.json            (future, scripts/test tooling)
+  index.html
+  package.json
   assets/
     images/
     characters/
@@ -47,16 +47,17 @@ refill-shop-tycoon/
     engine/
       game-engine.js
       sales-engine.js
-      inventory-engine.js
+      inventory-engine.js  (M02)
       finance-engine.js
       event-engine.js
       scoring-engine.js
     state/
       game-state.js
       save-manager.js
-    ui/
-    styles/
+    styles.css
   tests/
+    game-state.test.js
+    inventory-engine.test.js
     sales.test.js
     inventory.test.js
     finance.test.js
@@ -64,7 +65,7 @@ refill-shop-tycoon/
     game-flow.test.js
 ```
 
-Only the Markdown documents exist in this package. File layout is a proposal, not a runtime deliverable.
+The M01 foundation and M02 inventory/pricing engine and test UI are present. Remaining engine modules, assets, and final game screens are future deliverables.
 
 ```mermaid
 flowchart TD
@@ -81,7 +82,7 @@ flowchart TD
     STATE --> SAVE[Versioned localStorage save]
 ```
 
-Implementation: isolate deterministic domain functions from browser UI. Prefer native JS and a lightweight testing approach, with a static development server only if needed. No backend or external API. Validate with Node/browser tooling after owner approves code; use a documented seeded RNG.
+Implementation: isolate deterministic domain functions from browser UI. Prefer native JS and a lightweight testing approach, with a static development server only if needed. No backend or external API. Validate each approved milestone with Node/browser tooling and retain seeded RNG behavior.
 
 ## Definition of Done
 
@@ -102,6 +103,6 @@ Implementation: isolate deterministic domain functions from browser UI. Prefer n
 
 Suggested commits: `docs: add initial V1 game design baseline`, `feat: implement validated inventory actions`, `test: cover accounting reconciliation`. Keep design changes explicit. Review one milestone at a time. For playtests, use a private/local preview first. Publish later to a static hosting service or itch.io HTML game upload only after approval, using the then-current platform instructions.
 
-## Open design decisions before code
+## Remaining design and balancing work
 
-Review README D01–D09 and GDD section 12. Clarify whether owner accepts proposed edge-case policies (debt, pricing and quantity draws, no final-day upgrade, RNG/save commit, cost rounding) and the unvalidated economy. No additional game features are implied by this documentation.
+The owner approved the V1 design and implementation. README D07–D09 and GDD section 12 retain unvalidated economic parameters and open brand/art/accessibility/publishing decisions for later review. Do not tune the economy or expand scope silently.
