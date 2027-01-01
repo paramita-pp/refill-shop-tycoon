@@ -1,6 +1,7 @@
 import gameConfig from "../config/game-config.json" with { type: "json" };
 import products from "../config/products.json" with { type: "json" };
-import { createSeededRng } from "../engine/seeded-rng.js";
+import { snapshotEvent, drawDailyEvent } from "../engine/event-engine.js";
+import { createSeededRng, restoreSeededRng } from "../engine/seeded-rng.js";
 
 export const VALID_PHASES = ["planning", "simulating", "closing", "finished"];
 
@@ -131,10 +132,22 @@ export function advanceToNextDay(state) {
     return { ok: false, error: "The 30-day run is already complete." };
   }
 
+  let rng;
+  try {
+    rng = restoreSeededRng(state.shop.randomState);
+  } catch (error) {
+    return { ok: false, error: `Cannot advance with invalid random state: ${error.message}` };
+  }
+  const selectedEvent = drawDailyEvent(rng);
+  if (!selectedEvent.ok) {
+    return selectedEvent;
+  }
+
   const next = cloneState(state);
   next.shop.currentDay += 1;
   next.shop.phase = "planning";
-  next.shop.activeEventId = "E00";
+  next.shop.activeEventId = selectedEvent.event.eventId;
+  next.shop.randomState.state = rng.state;
   next.updatedAt = new Date().toISOString();
   next.shop.revision += 1;
 
@@ -149,7 +162,7 @@ export function advanceToNextDay(state) {
   next.days.push({
     sessionId: next.sessionId,
     day: next.shop.currentDay,
-    eventId: "E00",
+    eventId: selectedEvent.event.eventId,
     status: "planning",
     openingCash: next.shop.cash,
     openingOutstanding: next.shop.outstandingExpenses,
@@ -159,11 +172,7 @@ export function advanceToNextDay(state) {
     activeUpgradeIds: [...next.ownedUpgrades.map((upgrade) => upgrade.upgradeId)],
     baseVisitors: null,
     visitorCount: null,
-    eventApplied: {
-      visitorMultiplier: 1,
-      purchaseCostMultiplier: 1,
-      extraOperatingExpense: 0
-    }
+    eventApplied: snapshotEvent(selectedEvent.event)
   });
   return { ok: true, state: next };
 }

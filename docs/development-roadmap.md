@@ -1,13 +1,13 @@
 # Development Roadmap
 
-**Current milestone:** M02 Inventory & Pricing Engine, implemented on `feature/m02-inventory-pricing` and awaiting owner review. M01 is merged into `main`. M03 must not start before M02 review. Estimates are provisional, excluding major art rework and approval delays.
+**Current milestone:** M03 Customer & Sales Simulation, implemented on `feature/m03-customer-sales` and awaiting owner review. M01 and M02 are merged into `main`; M02 is approved. M04 must not start before M03 review. Estimates are provisional, excluding major art rework and approval delays.
 
 | Milestone | Effort | Deliverable | Gate |
 |---|---:|---|---|
 | M00 Design approval | complete | V1 design approved | Owner approved |
 | M01 Setup and state | complete | Static skeleton, config, seeded RNG, action/phase state, save contract | Merged into `main`; 9 M01 tests pass |
-| M02 Inventory and price | implemented; review pending | Purchases, price rules, weighted average, validations | AC02–06, AC11, AC14, AC19, AC27, AC33, REC01–03 |
-| M03 Customer/sales | 4–6 h | Deterministic event-driven daily simulator | AC07–09, AC13, AC18, AC20, AC25–32, AC37, AC44, AC46–48 |
+| M02 Inventory and price | complete; merged and approved | Purchases, price rules, weighted average, validations | AC02–06, AC11, AC14, AC19, AC27, AC33, REC01–03 |
+| M03 Customer/sales | implemented; review pending | Seeded daily simulator, visit/sale ledger, partial event snapshots, sales UI | AC07–09, AC13, AC18, AC20, AC25–32, AC37, AC44, AC46–48 |
 | M04 Finance | 3–4 h | P&L, cash, debt, inventory and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable) |
 | M05 Upgrades, events, score | 3–4 h | Four upgrades, six events, final report model | AC15–17, AC22–23, AC38–42 |
 | M06 UI and accessibility | 4–7 h | Responsive playable web app, original/authorized art, tutorial | NFR01, NFR03–04, NFR06–07, AC19 |
@@ -65,7 +65,9 @@ refill-shop-tycoon/
     game-flow.test.js
 ```
 
-The M01 foundation and M02 inventory/pricing engine and test UI are present. Remaining engine modules, assets, and final game screens are future deliverables.
+The M01 foundation, M02 inventory/pricing engine, and M03 sales simulation and test UI are present. Finance, upgrades, scoring, remaining event behavior, assets, and final game screens are future deliverables.
+
+M03 includes only the M04/M05 seams required by BR11–BR18: selecting and snapshotting configured daily events for visitor/product-mix calculations, and settling existing liabilities from sale receipts. Daily expense accrual/closing settlement, full finance reporting, upgrades, and the complete event experience remain deferred.
 
 ```mermaid
 flowchart TD
