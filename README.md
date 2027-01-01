@@ -126,6 +126,23 @@ The verified fixed-seed reference run (buy 10 of each product, then open on Norm
 
 Manual check: run `npm.cmd run dev`, click **New game**, buy 10 of each product, and open the shop. Compare the Finance P&L, cash flow, assets/liabilities, transaction history, and trend table to the reference totals above. Refresh and verify the DailySummary and payment history do not duplicate; advance to Day 2, close it, and verify one new summary appears. For insufficient cash, start with cash below ฿80 before closing and verify cash stays at zero while the remainder becomes an outstanding expense. For Maintenance Issue, verify the expense is ฿230 (฿80 base + ฿150 event) and is paid or recorded as a liability according to available cash.
 
+#### M04 UAT evidence — 2027-01-01
+
+The following status and expected-result notes were provided by the owner. **REPORTED** means the result was reported but has not been independently re-run here; **PENDING** remains unverified.
+
+| ID | Scenario | Status | Expected result |
+|---|---|---|---|
+| UAT01 | Reference Scenario | REPORTED | Using the existing seed and prices: operating profit ฿565, cash ฿4,340, ROI 11.30% |
+| UAT02 | Zero Revenue | PENDING | Revenue ฿0, operating profit −฿80, closing cash ฿4,920, ROI −1.6%, gross margin N/A |
+| UAT03 | Insufficient Cash | PENDING | Expenses ฿80, paid ฿30, outstanding ฿50, cash ฿0 |
+| UAT04 | Outstanding Settlement | PENDING | Pay prior debt ฿50 and retain cash ฿20 before today's expenses |
+| UAT05 | Duplicate Expense Prevention | REPORTED | Reject repeat close; do not recognize expenses or create another DailySummary |
+| UAT06 | Cumulative Finance | PENDING | Revenue, COGS, and profit equal daily totals; cash and inventory use latest balances |
+| UAT07 | Finance Reconciliation | PENDING | Cash + inventory + upgrade value − outstanding expenses = net assets |
+| UAT08 | Maintenance Event | PENDING | Operating expenses ฿230 (฿80 + ฿150) |
+| UAT09 | Legacy Save Migration | PENDING | Preserve existing balances and history, do not accrue expenses retroactively, and disclose incomplete historical finance |
+| UAT10 | Persistence | REPORTED | Finance history and DailySummary persist without duplicate records |
+
 ## Known limitations and design decisions
 
 All economic values, probabilities and packaging weights are fictional gameplay parameters, not real supplier prices or measured environmental data. The test UI is not the finished game. No image assets or sound files are included. The internal working brand is **Little Refill**; the repository and working project title remain Refill Shop Tycoon. The final brand, art assets and license are subject to owner approval. No license is granted by this documentation package.
