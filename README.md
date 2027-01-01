@@ -63,6 +63,25 @@ Manual test: run `npm.cmd run dev`, open <http://localhost:4173>, click **New ga
 
 Known M02 limitations: the page is a functional test UI, not the finished game. It uses the current day’s persisted supplier cost multiplier but does not generate or select events. Customer demand, daily sales simulation, finance reports, upgrades, scoring, broad mobile/browser compatibility, and playtesting remain out of scope. M03 has not started.
 
+### Owner-reported M02 UAT
+
+Results supplied by the owner on 2027-01-01; recorded as reported and not independently rerun. UAT02 remains pending.
+
+| UAT | Result | Recorded expected outcome |
+|---|---|---|
+| UAT01 Initialize New Game | PASS | Cash ฿5,000; stock 0/100; inventory value ฿0 |
+| UAT02 Purchase Rice | PENDING | Buy 10 Rice; cash ฿4,700; Rice stock 10; inventory value ฿300 |
+| UAT03 Purchase Beans | PASS | Cash ฿4,475; total stock 15/100; inventory value ฿525 |
+| UAT04 Update Selling Price | PASS | Selling price ฿50; unit gross profit ฿20 |
+| UAT05 Below-cost Warning | PASS | Accept price below cost and warn at ฿7 negative unit gross profit |
+| UAT06 Invalid Selling Price | PASS | Reject invalid price; keep Rice price at ฿23 |
+| UAT07 Invalid Purchase Quantity | PASS | Reject; cash and stock unchanged |
+| UAT08 Insufficient Cash | PASS | Reject purchase with available cash ฿4,475 |
+| UAT09 Storage Capacity | PASS | Reject purchase when only 85 storage units remain |
+| UAT10 Purchase History | PASS | Exactly two successful transactions, totaling ฿525 |
+| UAT11 Save & Restore | PASS | Restore cash ฿4,475; stock 15; inventory value ฿525; Rice price ฿23 |
+| UAT12 Reset Game | PASS | Return to initial state and clear purchase history |
+
 ## Original design and limitations
 
 All economic values, probabilities and packaging weights are fictional gameplay parameters, not real supplier prices or measured environmental data. No image assets or sound files are included. The internal working brand is **Little Refill**; the repository and working project title remain Refill Shop Tycoon. The final brand, art assets and license are subject to owner approval. No license is granted by this documentation package.
