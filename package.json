@@ -1,0 +1,9 @@
+{
+  "name": "refill-shop-tycoon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/dev-server.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
