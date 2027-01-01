@@ -1,6 +1,7 @@
 import gameConfig from "../config/game-config.json" with { type: "json" };
 import products from "../config/products.json" with { type: "json" };
 import { snapshotEvent, drawDailyEvent } from "../engine/event-engine.js";
+import { closeDailyFinance } from "../engine/finance-engine.js";
 import { createSeededRng, restoreSeededRng } from "../engine/seeded-rng.js";
 
 export const VALID_PHASES = ["planning", "simulating", "closing", "finished"];
@@ -41,6 +42,7 @@ export function createInitialGameState({ seed = Date.now(), sessionId } = {}) {
     updatedAt: now,
     initialSeed: typeof seed === "number" ? seed : String(seed),
     initialCapital: gameConfig.initialCash,
+    financeStartDay: 1,
     shop: {
       currentDay: 1,
       phase: "planning",
@@ -104,12 +106,16 @@ export function commitSimulation(state, targetPhase = null) {
     return { ok: false, error: "No active simulation to commit." };
   }
 
-  const next = cloneState(state);
   const expectedPhase = state.shop.currentDay === gameConfig.durationDays ? "finished" : "closing";
   const requestedPhase = targetPhase || expectedPhase;
   if (requestedPhase !== expectedPhase) {
     return { ok: false, error: "The simulation cannot commit to that phase for this day." };
   }
+  const financialClose = closeDailyFinance(state);
+  if (!financialClose.ok) {
+    return financialClose;
+  }
+  const next = financialClose.state;
   next.shop.phase = requestedPhase;
   if (!VALID_PHASES.includes(next.shop.phase) || next.shop.phase === "planning" || next.shop.phase === "simulating") {
     return { ok: false, error: "Invalid simulation target phase." };
@@ -127,6 +133,12 @@ export function commitSimulation(state, targetPhase = null) {
 export function advanceToNextDay(state) {
   if (state.shop.phase !== "closing") {
     return { ok: false, error: "Next day is only available after closing." };
+  }
+  if (
+    state.shop.currentDay >= state.financeStartDay &&
+    !state.dailySummaries?.some((summary) => summary.day === state.shop.currentDay)
+  ) {
+    return { ok: false, error: "The current day must be financially closed before advancing." };
   }
   if (state.shop.currentDay >= gameConfig.durationDays) {
     return { ok: false, error: "The 30-day run is already complete." };

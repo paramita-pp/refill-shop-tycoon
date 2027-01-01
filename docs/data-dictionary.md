@@ -61,6 +61,7 @@ Exact master values live in GDD sections 4–10; normalize baht to satang when i
 | sessionId | string | Unique |
 | configVersion | string | Immutable for run |
 | schemaVersion | integer | Compatible save schema |
+| financeStartDay | integer | 1–31; first day with complete M04 accounting; 31 means no M04 day was played |
 | createdAt | ISO timestamp | Session initialization |
 | updatedAt | ISO timestamp | Last commit |
 | initialSeed | string or integer | Deterministic replay seed |
@@ -167,7 +168,7 @@ Exact master values live in GDD sections 4–10; normalize baht to satang when i
 | sessionId, day | composite PK |
 | openingCash, closingCash | integer satang |
 | openingOutstanding, outstandingExpenses | integer satang |
-| purchaseCost, revenue, cogs | integer satang |
+| purchaseCost, revenue, cogs, cashInflow, cashOutflow | integer satang |
 | grossProfit, operatingProfit | signed integer satang |
 | operatingExpenses, expensesPaid, upgradeCost | integer satang |
 | openingInventoryValue, inventoryValue, upgradeBookValue | integer satang |
@@ -175,9 +176,11 @@ Exact master values live in GDD sections 4–10; normalize baht to satang when i
 | visitors, buyingCustomers, stockoutVisits, unitsSold | nonnegative integers |
 | unmetRequestedUnits, wasteSavedGrams | nonnegative integers |
 | closingReputation | integer 0–100 |
-| grossMargin, conversionRate, stockoutRate, roi | derived ratios; null for undefined denominators (ROI initial capital positive) |
+| grossMargin, conversionRate, stockoutRate, roi | derived ratios; null for undefined denominators; ROI is null for legacy cutover saves with incomplete pre-M04 history |
 
 Cumulative metrics are derived by summing daily transactions or summaries; final balance values are last-day snapshots, not sums.
+
+Schema v2 adds `financeStartDay`. New games use Day 1. When migrating a v1 M03 save, preserve all recorded balances and transactions without retroactively applying expenses. A save in planning starts M04 accounting on its current, not-yet-simulated day; a save already in closing or finished starts on the following day (31 if already finished on Day 30). Completed pre-cutover days remain legacy history and are excluded from complete P&L and whole-run ROI; the UI must disclose this limitation. Migration is saved atomically before continuing.
 
 ## Integrity and persistence
 

@@ -119,8 +119,14 @@ test("phase transitions reject repeats and never advance beyond Day 30", () => {
   assert.deepEqual(Object.keys(next.state.days[1].openingInventory).sort(), products.map((product) => product.productId).sort());
 
   state = createInitialGameState({ seed: 42 });
+  const firstDay = state.days[0];
+  state.days = Array.from({ length: 30 }, (_, index) => ({
+    ...JSON.parse(JSON.stringify(firstDay)),
+    day: index + 1,
+    status: index === 29 ? "planning" : "closed"
+  }));
   state.shop.currentDay = 30;
-  state.days[0].day = 30;
+  state.financeStartDay = 30;
   const finalOpen = beginShopSimulation(state);
   const finalResult = commitSimulation(finalOpen.state);
   assert.equal(finalResult.ok, true);

@@ -1,10 +1,11 @@
 {
   "configVersion": "1.0.0",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "initialCash": 500000,
   "initialReputation": 50,
   "initialCapacity": 100,
   "baseOperatingCost": 8000,
+  "energyUpgradeDailyReduction": 2500,
   "minVisitors": 15,
   "maxVisitors": 25,
   "visitorCap": 100,

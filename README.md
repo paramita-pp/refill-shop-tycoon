@@ -4,9 +4,9 @@ A cozy, turn-based browser game about running a small refill shop, balancing bus
 
 ## Project status
 
-M01 and M02 are merged into `main`. M03 customer and sales simulation is implemented on `feature/m03-customer-sales` and awaiting owner review. V1 is not yet a complete playable game or playtested.
+M01–M03 are merged into `main`. M04 Finance Engine is implemented on `feature/m04-finance-engine` and awaiting owner review. V1 is not yet a complete playable game or playtested.
 
-The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, and a functional test UI. Full finance reporting and expense accrual/close settlement, upgrades, scoring, and the complete event experience remain unimplemented.
+The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, daily finance close, and a functional test UI. Upgrade purchasing, final scoring, and the complete event experience remain unimplemented.
 
 | Attribute | Current direction |
 |---|---|
@@ -114,7 +114,34 @@ The owner-provided M03 UAT checklist was exercised in the browser on 2027-01-01.
 
 For UAT13, an initial Rice-only run did not produce any Rice requests with the fixed demo seed, so it could not establish price rejection. The recorded passing run stocked all six products to ensure every seeded product preference encountered stock, then priced each above the maximum price ratio for all customer segments. No economic parameters or simulation logic were changed for UAT.
 
-M03 includes only the M04/M05 seams required by the approved rules: event selection/snapshots and visitor/customer-mix effects, plus paying existing outstanding expenses from sale receipts. Daily expense accrual and close-time settlement remain M04; maintenance expense is recorded in the event snapshot but not charged yet. Full event UX, upgrades, finance reporting and final scoring remain later milestones. No economic parameters were changed. A complete 30-day run, mobile/keyboard accessibility, and cross-browser compatibility have not been tested.
+M03 includes only the M04/M05 seams required by the approved rules: event selection/snapshots and visitor/customer-mix effects, plus paying existing outstanding expenses from sale receipts. M04 now adds daily expense accrual and close settlement. Maintenance expense is recorded in the event snapshot and charged at close. Upgrade purchasing, full event UX, and final scoring remain later milestones. No economic parameters were changed. A complete 30-day run, mobile/keyboard accessibility, and cross-browser compatibility have not been tested.
+
+### M04 — Finance engine
+
+M04 implements BR17–BR22: operating expenses are accrued once at day close using the day's event snapshot and active energy-upgrade ID, available cash settles liabilities without going negative, and immutable DailySummary records reconcile sales, purchases, payments, inventory, cash, liabilities, net assets, P&L, and cash flow. Sale receipts continue to pay existing liabilities before the close settlement. `npm.cmd test` passed **42/42 tests** on 2027-01-01, including the 32 M01–M03 regressions and ten finance/migration cases. Coverage includes AC10, AC12, AC21, AC36, AC45, and REC01–REC10 checks in the finance engine and save validation.
+
+The verified fixed-seed reference run (buy 10 of each product, then open on Normal Day) reports revenue ฿1,720, COGS ฿1,075, gross profit ฿645, operating expenses ฿80, operating profit ฿565, closing cash ฿4,340, inventory value ฿1,225, outstanding expenses ฿0, net assets ฿5,565, and ROI 11.30%.
+
+**M03 save compatibility:** schema v1 saves are migrated without changing existing balances or transaction history. Completed pre-cutover days remain legacy and are excluded from complete P&L and whole-run ROI; a save in planning begins M04 on that unplayed day, while a save already in closing begins M04 the next day. The Finance UI discloses the gap. Migration is persisted before play continues.
+
+Manual check: run `npm.cmd run dev`, click **New game**, buy 10 of each product, and open the shop. Compare the Finance P&L, cash flow, assets/liabilities, transaction history, and trend table to the reference totals above. Refresh and verify the DailySummary and payment history do not duplicate; advance to Day 2, close it, and verify one new summary appears. For insufficient cash, start with cash below ฿80 before closing and verify cash stays at zero while the remainder becomes an outstanding expense. For Maintenance Issue, verify the expense is ฿230 (฿80 base + ฿150 event) and is paid or recorded as a liability according to available cash.
+
+#### M04 UAT evidence — 2027-01-01
+
+| ID | Test method | Expected result | Actual result | Result | Supporting evidence |
+|---|---|---|---|---|---|
+| UAT01 — Reference | Browser gameplay: fixed `m02-demo` seed; buy 10 of each product and open on Normal Day | Operating profit ฿565; cash ฿4,340; ROI 11.30% | Operating profit ฿565; cash ฿4,340; ROI 11.3% | PASS | Browser Finance panel and Day 1 trend; `tests/finance.test.js` reference assertions |
+| UAT02 — Zero revenue | Browser gameplay: new game, empty inventory, Open Shop | Revenue ฿0; operating profit −฿80; closing cash ฿4,920; ROI −1.6%; gross margin N/A | 23 visitors; revenue ฿0; operating profit −฿80; cash ฿4,920; ROI −1.6%; gross margin N/A | PASS | Local browser status, Day 1 P&L, cash flow, balance sheet and trend |
+| UAT03 — Insufficient cash | Controlled finance fixture: opening cash ฿30, no inventory or sales | Expenses ฿80; paid ฿30; outstanding ฿50; cash ฿0 | Expenses ฿80; day-close payment ฿30; outstanding ฿50; cash ฿0 | PASS | `tests/finance.test.js`, UAT03 fixture |
+| UAT04 — Outstanding settlement | Controlled seeded fixture: one Beans sale for ฿70; opening debt ฿50 and cash ฿0 | Sale receipt pays ฿50 debt and leaves ฿20 before today's expenses | Receipt paid ฿50; cash was ฿20 before close; close then paid ฿20 toward today's ฿80 expense, leaving cash ฿0 and outstanding ฿60 | PASS | `tests/finance.test.js`, UAT04 fixed-seed fixture |
+| UAT05 — Duplicate expense prevention | Automated duplicate-close, persistence and day-advance test | Reject repeat simulation; no duplicate expense payment or DailySummary | Repeat simulation rejected; one Day 1 summary and payment remained after save/reload and day advance | PASS | `tests/finance.test.js`, UAT05/BR18/BR22 |
+| UAT06 — Cumulative finance | Browser gameplay: fixed-seed Day 1 reference run, advance to Normal Day 2, close | Cumulative revenue, COGS and profit equal daily sums; cash and inventory show latest balances | Revenue ฿2,750 = ฿1,720 + ฿1,030; COGS ฿1,740 = ฿1,075 + ฿665; operating profit ฿850 = ฿565 + ฿285; latest cash ฿5,290 and inventory ฿560 | PASS | Browser Day 1/Day 2 trend and cumulative P&L; `tests/finance.test.js`, UAT06/REC10 |
+| UAT07 — Finance reconciliation | Browser reference scenario and controlled report assertion | Cash + inventory + upgrade value − outstanding = net assets | ฿4,340 + ฿1,225 + ฿0 − ฿0 = ฿5,565; report net assets ฿5,565 | PASS | Browser balance sheet and `tests/finance.test.js`, UAT07 |
+| UAT08 — Maintenance event | Controlled event snapshot with ฿150 extra expense and no energy upgrade | Operating expenses ฿230 (฿80 + ฿150) | Expenses accrued and paid ฿230; closing cash ฿4,770 | PASS | `tests/finance.test.js`, UAT08 fixture |
+| UAT09 — Legacy save migration | Browser reload of a controlled schema-v1 M03 save containing Day 1 transactions | Preserve balances/history; no retroactive expense; disclose incomplete historical finance | Migrated to schema v2 with finance starting Day 2; retained cash ฿4,420, inventory ฿1,225, 6 purchases and 16 sales; no Day 1 finance summary/payment added; UI disclosed the Day 1 legacy cutoff | PASS | Browser migration status/notice and persisted save; `tests/finance.test.js`, UAT09 fixture |
+| UAT10 — Persistence | Automated save/reload comparison of finance summaries and payment history | Finance history and DailySummary persist without duplicates | Saved and restored summary/payment histories matched; no duplicate record after reload or advancing | PASS | `tests/finance.test.js`, UAT05/UAT10 persistence assertions |
+
+UAT04 distinguishes settlement of prior debt from recognition of today's expenses: the receipt first pays the existing ฿50 liability, leaving ฿20 cash; close then applies that cash to the current ฿80 expense, carrying the unpaid ฿60 forward. UAT09's controlled legacy save was built from the fixed-seed Day 1 transaction history with only M04 close accounting removed, so migration was checked against non-empty purchase, visit, and sales ledgers. No economic parameters were changed.
 
 ## Known limitations and design decisions
 
