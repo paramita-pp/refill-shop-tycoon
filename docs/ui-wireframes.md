@@ -1,6 +1,6 @@
 # UI/UX Wireframes — V1
 
-These text wireframes are design references, not a functioning UI. Monetary and KPI examples are illustrative; use real state when implemented. Art direction is proposed, not supplied artwork.
+These approved text wireframes remain the UI requirements reference; monetary and KPI examples are illustrative, not live data. M06 now implements the five-view browser interface using real saved state. Its illustrations are original temporary SVG assets; production artwork has not been supplied. See the M06 evidence in `../README.md` for implemented behavior and validation.
 
 ## Visual language
 

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Current milestone:** M05 Events, Upgrades & Scoring, implemented on `feature/m05-events-upgrades-scoring` and awaiting owner review. M01–M04 are merged into `main`; M05 must be reviewed before M06 starts. Estimates are provisional, excluding major art rework and approval delays.
+**Current milestone:** M06 UI/UX & Artwork, implemented on `feature/m06-ui-ux-artwork` and awaiting owner review. M01–M05 are merged into `main`; do not begin M07 before owner approval. Estimates are provisional, excluding major art rework and approval delays.
 
 | Milestone | Effort | Deliverable | Gate |
 |---|---:|---|---|
@@ -9,8 +9,8 @@
 | M02 Inventory and price | complete; merged and approved | Purchases, price rules, weighted average, validations | AC02–06, AC11, AC14, AC19, AC27, AC33, REC01–03 |
 | M03 Customer/sales | complete; merged | Seeded daily simulator, visit/sale ledger, partial event snapshots, sales UI | Merged into `main` at `7dc24fe`; 32 regression tests pass |
 | M04 Finance | complete; merged and approved | Daily summaries, P&L, cash flow, debt settlement and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable); 42 regression tests pass |
-| M05 Upgrades, events, score | implemented; review pending | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 50 regression tests pass |
-| M06 UI and accessibility | 4–7 h | Responsive playable web app, original/authorized art, tutorial | NFR01, NFR03–04, NFR06–07, AC19 |
+| M05 Upgrades, events, score | complete; merged | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 50 regression tests pass |
+| M06 UI and accessibility | implemented; review pending | Five responsive views, atomic Quick Restock, paginated history, finance visualizations, temporary original SVG art | NFR01, NFR03–04, NFR06–07, AC19; 56 regression tests and browser smoke checks pass |
 | M07 Testing and balancing | 4–6 h | Full regression, seeded strategy simulation, playtest evidence | All AC/REC/NFR, documented balancing review |
 | M08 Publish and feedback | 1–2 h | Static build, release notes and hosting guide | Owner approves release and license/visibility |
 
@@ -65,9 +65,9 @@ refill-shop-tycoon/
     game-flow.test.js
 ```
 
-The M01 foundation, M02 inventory/pricing engine, M03 sales simulation and test UI, and M04 finance engine are present. M05 implements upgrades, scoring, the configured event experience, and functional final-report UI. M06 visual design/accessibility and M07 balancing/playtesting remain future deliverables.
+The M01 foundation, M02 inventory/pricing engine, M03 sales simulation, M04 finance engine, and M05 upgrades/events/scoring are merged. M06 replaces the test UI with the responsive Little Refill experience, including history, finance charts, results, upgrades, and final report. Production artwork, M07 balancing/playtesting, and M08 release remain future deliverables.
 
-M03 includes the event snapshots and sale-receipt settlement required by BR11–BR18. M04 adds daily expense accrual and close settlement. M05 completes the event presentation, upgrade purchasing/effects, and final scoring/reporting.
+M03 includes the event snapshots and sale-receipt settlement required by BR11–BR18. M04 adds daily expense accrual and close settlement. M05 completes event presentation, upgrade purchasing/effects, and final scoring/reporting. M06 changes the presentation layer only; it retains the existing engines, save format, and economic configuration.
 
 ```mermaid
 flowchart TD

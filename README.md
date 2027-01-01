@@ -4,9 +4,9 @@ A cozy, turn-based browser game about running a small refill shop, balancing bus
 
 ## Project status
 
-M01–M04 are merged into `main`. M05 — Events, Upgrades & Scoring — is implemented on `feature/m05-events-upgrades-scoring` and awaiting owner review. M06 has not started. V1 is not yet a finished or broadly playtested game.
+M01–M05 are merged into `main`. M06 — UI/UX & Artwork — is implemented on `feature/m06-ui-ux-artwork` and awaiting owner review. M07 balancing and M08 release have not started. V1 is not yet broadly playtested or ready for public release.
 
-The current branch provides inventory purchasing and pricing, deterministic daily customer/sales simulation, daily finance close, the full configured event experience, upgrade purchasing, final scoring, and a functional test UI.
+The current branch provides five responsive game views, original temporary vector illustrations, Quick Restock, filtered transaction history, finance visualizations, daily results, and the final report. The vanilla JavaScript simulation, save system, and approved economic parameters remain unchanged.
 
 | Attribute | Current direction |
 |---|---|
@@ -55,7 +55,7 @@ The initial state follows BR01 and the GDD: Day 1 planning, ฿5,000 (500,000 sa
 
 Coverage in `tests/game-state.test.js` includes AC01, AC18, AC19–20, AC23–24, AC26, AC43, and AC47, plus phase-boundary, RNG persistence and save-failure checks. The dedicated M01 tests retain 9 cases. Browser smoke testing verified initialization, refresh/restore, cancelling reset, confirming reset, and persistence of reset after refresh. These checks do not replace a full-game browser/playability test.
 
-M01 provided phase transitions as domain functions; M03 wires the open-shop and next-day actions into the functional test UI. Save data is local to the browser and is not synced or backed up.
+M01 provided phase transitions as domain functions; M03 connected open-shop and next-day actions to the browser UI, and M06 reorganized that UI into five views. Save data is local to the browser and is not synced or backed up.
 
 ### M02 — Inventory and pricing
 
@@ -145,7 +145,7 @@ UAT04 distinguishes settlement of prior debt from recognition of today's expense
 
 ### M05 — Events, upgrades and scoring
 
-Implemented on `feature/m05-events-upgrades-scoring` using the approved event, upgrade, scoring and rank configuration without changing economic parameters. The shop reveals the persisted event before planning; upgrade purchases are one-time capital expenditures during closing on Days 1–29, require available cash and no outstanding expenses, and take effect the next day. Day 30 finalizes the run without allowing Day 31 or further purchases. The final report derives the score from the saved 30-day state and withholds the overall score and rank when legacy financial history is incomplete.
+Completed and merged into `main` at `5e2bed0` (PR #5), using the approved event, upgrade, scoring and rank configuration without changing economic parameters. The shop reveals the persisted event before planning; upgrade purchases are one-time capital expenditures during closing on Days 1–29, require available cash and no outstanding expenses, and take effect the next day. Day 30 finalizes the run without allowing Day 31 or further purchases. The final report derives the score from the saved 30-day state and withholds the overall score and rank when legacy financial history is incomplete.
 
 `npm.cmd test` passed **50/50 tests**, including all 42 previous regressions and eight M05 test groups. M05 coverage exercises AC15–16, AC22–23, AC35, AC37–42, and AC47; existing sales and finance tests continue to cover the M03 event and transaction behavior and the M04 accounting rules. New controlled tests cover capitalized purchase accounting and closing-summary refresh, same-day multiple upgrades, all four upgrades and next-day effects, duplicate/invalid/debt/cash/phase rejection, event descriptions and persistence, score clamping and every rank threshold boundary, and deterministic completion with a save/reload at every close and day transition.
 
@@ -153,11 +153,34 @@ Browser verification used an existing M03 closing save to test compatibility: pu
 
 Manual check: run `npm.cmd run dev`, choose **New game**, observe today's event and effect, prepare stock, and open the shop. During closing, purchase an available upgrade and verify cash/book value and that inventory capacity or other active effect changes only after **Next day**. Refresh while planning and closing to check event, phase and upgrade persistence. Complete all 30 days; verify final results, score breakdown and daily trends, then test **Play Again** with both confirmation and cancellation. Legacy saves must show the incomplete-finance notice and no validated overall score. Do not tune the economy during these checks.
 
-Known M05 validation gaps: hands-on verification of every event's UI wording, mobile/keyboard accessibility, and playtesting/balancing have not been completed. The automated 30-day deterministic save/restore test covers a separate repeatable score path; it is not a balance simulation or broad browser compatibility test.
+Known M05 validation gaps: hands-on verification of every event's UI wording and playtesting/balancing were not completed at the M05 gate. M06 later smoke-tested mobile layout and history-tab keyboard navigation, but that is not a broad accessibility or cross-browser audit. The automated 30-day deterministic save/restore test covers a separate repeatable score path; it is not a balance simulation.
+
+### M06 — UI/UX and artwork
+
+Implemented on `feature/m06-ui-ux-artwork` without changing the domain engines, save schema, or approved economic parameters. The interface now separates Shop, Inventory & Pricing, Finance, Upgrades, and History into navigable views. Shop feedback, end-of-day results, upgrade availability, and the Day 30 report use saved game state. Original temporary SVG illustrations cover the interior, six products, three customer segments, four upgrades, and configured events.
+
+Quick Restock previews purchase cost, remaining cash, and storage before confirmation. It applies the existing validated inventory operation to candidate states and saves only when the complete batch succeeds. History has five categories, newest-first ordering, day/product/segment filters, expandable details with reference IDs hidden by default, and 10 records per page. Finance charts use saved summaries and transactions; daily values are available on demand, while cumulative results preserve existing accounting calculations. No save migration was needed.
+
+`npm.cmd test` passed **56/56 tests**: the 50-test M05 baseline plus six UI-model cases for navigation, history filtering, pagination, a 30-day-volume history fixture, and Quick Restock preview/atomicity.
+
+Browser smoke evidence (local development server):
+
+| Check | Method and observed result |
+|---|---|
+| Quick Restock | Bought 5 units of each product for ฿1,150; preview showed ฿3,850 cash and 70 storage spaces remaining. A 101-unit Rice proposal was rejected for exceeding capacity; confirmation stayed disabled and cash/stock were unchanged. |
+| Event/save persistence | Normal Day remained selected after confirming stock and refreshing Day 1. The finished Day 30 Supplier Discount event also survived reload. |
+| 30-day run | Opened all 30 days in a fresh seeded game; Day 30 finished with no Day 31 action. The saved run showed 404 visits, 17 sales, six purchases, and 30 finance summaries. This was a UI/persistence check, not an economy-balancing result. |
+| History | The 30-day run displayed 404 visit records over 41 pages and 17 sales over two pages, with no more than 10 records rendered at once. Day/product filters narrowed sales; technical references appeared only after expanding details. |
+| Navigation and mobile layout | All five views rendered at 360 CSS px with no horizontal page overflow. Keyboard arrows moved between history tabs while preserving focus. Reduced-motion styling was active under the browser preference. |
+| Finance | Daily/cumulative controls and all four accessible trend charts rendered from the 30 daily summaries; cash inflow and outflow are charted separately. |
+
+Manual owner review can focus on the look and feel, shopkeeping flow, mobile usability, and whether the temporary illustrations support the intended cozy tone. Run `npm.cmd run dev`, then review the five views and complete a fresh game if desired. M06 does not start balancing or public release.
+
+Known M06 limitations: the illustrations are original temporary SVG placeholders, not production artwork; sound and a tutorial are not included. The browser smoke pass exercised the deterministic Normal Day and Supplier Discount presentation, while all configured event descriptions and persistence have automated M05 coverage; it did not manually inspect every event in every view. A formal contrast audit and broad cross-browser playtest remain future work.
 
 ## Known limitations and design decisions
 
-All economic values, probabilities and packaging weights are fictional gameplay parameters, not real supplier prices or measured environmental data. The test UI is not the finished game. No image assets or sound files are included. The internal working brand is **Little Refill**; the repository and working project title remain Refill Shop Tycoon. The final brand, art assets and license are subject to owner approval. No license is granted by this documentation package.
+All economic values, probabilities and packaging weights are fictional gameplay parameters, not real supplier prices or measured environmental data. No sound files are included. The internal working brand is **Little Refill**; the repository and working project title remain Refill Shop Tycoon. Production art, final brand, and license are subject to owner approval. No license is granted by this documentation package.
 
 | ID | Status | Decision |
 |---|---|---|

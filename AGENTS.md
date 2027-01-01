@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-The V1 design is approved. M01–M04 are merged into `main`. M05 (Events, Upgrades & Scoring) is implemented on `feature/m05-events-upgrades-scoring` and awaiting owner review. Do not begin M06 until the owner approves M05.
+The V1 design is approved. M01–M05 are merged into `main`. M06 (UI/UX & Artwork) is implemented on `feature/m06-ui-ux-artwork` and awaiting owner review. Do not begin M07 until the owner approves M06.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.
