@@ -1,0 +1,9 @@
+[
+  {"eventId":"E00","name":"Normal Day","probability":0.70,"visitorMultiplier":1,"purchaseCostMultiplier":1,"extraOperatingExpense":0},
+  {"eventId":"E01","name":"Rainy Day","probability":0.07,"visitorMultiplier":0.70,"purchaseCostMultiplier":1,"extraOperatingExpense":0},
+  {"eventId":"E02","name":"Community Market","probability":0.06,"visitorMultiplier":1.50,"purchaseCostMultiplier":1,"extraOperatingExpense":0},
+  {"eventId":"E03","name":"Supplier Discount","probability":0.05,"visitorMultiplier":1,"purchaseCostMultiplier":0.85,"extraOperatingExpense":0},
+  {"eventId":"E04","name":"Supplier Price Increase","probability":0.05,"visitorMultiplier":1,"purchaseCostMultiplier":1.20,"extraOperatingExpense":0},
+  {"eventId":"E05","name":"Green Awareness Day","probability":0.04,"visitorMultiplier":1,"purchaseCostMultiplier":1,"extraOperatingExpense":0,"customerMixOverride":{"C01":0.30,"C02":0.50,"C03":0.20}},
+  {"eventId":"E06","name":"Maintenance Issue","probability":0.03,"visitorMultiplier":1,"purchaseCostMultiplier":1,"extraOperatingExpense":15000}
+]

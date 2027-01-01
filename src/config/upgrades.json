@@ -1,0 +1,6 @@
+[
+  {"upgradeId":"U01","name":"Extra Shelving","cost":80000,"effectType":"capacity","effectValue":50},
+  {"upgradeId":"U02","name":"Better Signage","cost":100000,"effectType":"visitors","effectValue":1.15},
+  {"upgradeId":"U03","name":"Refill Dispensers","cost":150000,"effectType":"purchaseProbability","effectValue":0.05},
+  {"upgradeId":"U04","name":"Energy Efficiency","cost":120000,"effectType":"operatingCost","effectValue":2500}
+]

@@ -1,0 +1,12 @@
+{
+  "segments": [
+    {"segmentId":"C01","name":"Budget Shopper","mix":0.45,"basePurchaseProbability":0.80,"priceSensitivity":1.6,"maxPriceRatio":1.15,"maxUnitsPerVisit":2},
+    {"segmentId":"C02","name":"Eco Enthusiast","mix":0.30,"basePurchaseProbability":0.85,"priceSensitivity":0.6,"maxPriceRatio":1.50,"maxUnitsPerVisit":3},
+    {"segmentId":"C03","name":"Convenience Shopper","mix":0.25,"basePurchaseProbability":0.75,"priceSensitivity":1.0,"maxPriceRatio":1.30,"maxUnitsPerVisit":3}
+  ],
+  "preferences": {
+    "C01":{"P01":0.30,"P02":0.20,"P03":0.05,"P04":0.10,"P05":0.20,"P06":0.15},
+    "C02":{"P01":0.10,"P02":0.15,"P03":0.20,"P04":0.25,"P05":0.15,"P06":0.15},
+    "C03":{"P01":0.15,"P02":0.10,"P03":0.10,"P04":0.15,"P05":0.25,"P06":0.25}
+  }
+}

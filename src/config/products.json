@@ -1,0 +1,8 @@
+[
+  {"productId":"P01","name":"Rice","category":"Bulk food","unit":"kg","baseCost":3000,"marketPrice":4500,"wasteSavedGrams":15},
+  {"productId":"P02","name":"Beans","category":"Bulk food","unit":"kg","baseCost":4500,"marketPrice":6500,"wasteSavedGrams":15},
+  {"productId":"P03","name":"Oats","category":"Bulk food","unit":"kg","baseCost":5500,"marketPrice":8000,"wasteSavedGrams":20},
+  {"productId":"P04","name":"Liquid Soap","category":"Personal care","unit":"L","baseCost":4000,"marketPrice":6500,"wasteSavedGrams":40},
+  {"productId":"P05","name":"Dishwashing Liquid","category":"Household","unit":"L","baseCost":2500,"marketPrice":4500,"wasteSavedGrams":35},
+  {"productId":"P06","name":"Laundry Detergent","category":"Household","unit":"L","baseCost":3500,"marketPrice":6000,"wasteSavedGrams":45}
+]

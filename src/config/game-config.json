@@ -1,0 +1,34 @@
+{
+  "configVersion": "1.0.0",
+  "schemaVersion": 1,
+  "initialCash": 500000,
+  "initialReputation": 50,
+  "initialCapacity": 100,
+  "baseOperatingCost": 8000,
+  "minVisitors": 15,
+  "maxVisitors": 25,
+  "visitorCap": 100,
+  "durationDays": 30,
+  "priceMinRatio": 0.5,
+  "priceMaxRatio": 2,
+  "rngAlgorithm": "mulberry32",
+  "rngAlgorithmVersion": 1,
+  "scoringWeights": {
+    "financial": 40,
+    "environment": 30,
+    "reputation": 20,
+    "development": 10
+  },
+  "scoringTargets": {
+    "roi": 1,
+    "wasteGrams": 20000,
+    "reputation": 100,
+    "upgrades": 4
+  },
+  "rankThresholds": {
+    "sustainableTycoon": 90,
+    "communityChampion": 75,
+    "growingEntrepreneur": 50,
+    "smallShopSurvivor": 25
+  }
+}

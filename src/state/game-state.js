@@ -1,0 +1,169 @@
+import gameConfig from "../config/game-config.json" with { type: "json" };
+import products from "../config/products.json" with { type: "json" };
+import { createSeededRng } from "../engine/seeded-rng.js";
+
+export const VALID_PHASES = ["planning", "simulating", "closing", "finished"];
+
+export function cloneState(state) {
+  return JSON.parse(JSON.stringify(state));
+}
+
+export function createSessionId(seed) {
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+  return `session-${String(seed).replace(/[^a-zA-Z0-9_-]/g, "-")}-${Date.now()}`;
+}
+
+export function createInitialGameState({ seed = Date.now(), sessionId } = {}) {
+  const rng = createSeededRng(seed);
+  const now = new Date().toISOString();
+  const resolvedSessionId = sessionId || createSessionId(seed);
+  const inventory = {};
+
+  for (const product of products) {
+    inventory[product.productId] = {
+      quantityOnHand: 0,
+      inventoryValue: 0,
+      sellingPrice: product.marketPrice
+    };
+  }
+  const openingInventory = Object.fromEntries(
+    products.map((product) => [product.productId, { quantity: 0, inventoryValue: 0 }])
+  );
+
+  return {
+    sessionId: resolvedSessionId,
+    configVersion: gameConfig.configVersion,
+    schemaVersion: gameConfig.schemaVersion,
+    createdAt: now,
+    updatedAt: now,
+    initialSeed: typeof seed === "number" ? seed : String(seed),
+    initialCapital: gameConfig.initialCash,
+    shop: {
+      currentDay: 1,
+      phase: "planning",
+      cash: gameConfig.initialCash,
+      outstandingExpenses: 0,
+      reputation: gameConfig.initialReputation,
+      storageCapacity: gameConfig.initialCapacity,
+      operatingCost: gameConfig.baseOperatingCost,
+      upgradeBookValue: 0,
+      randomState: {
+        algorithm: rng.algorithm,
+        algorithmVersion: rng.algorithmVersion,
+        state: rng.state
+      },
+      activeEventId: "E00",
+      revision: 1
+    },
+    inventory,
+    ownedUpgrades: [],
+    days: [{
+      sessionId: resolvedSessionId,
+      day: 1,
+      eventId: "E00",
+      status: "planning",
+      openingCash: gameConfig.initialCash,
+      openingOutstanding: 0,
+      openingInventoryValue: 0,
+      openingInventory,
+      openingReputation: gameConfig.initialReputation,
+      activeUpgradeIds: [],
+      baseVisitors: null,
+      visitorCount: null,
+      eventApplied: {
+        visitorMultiplier: 1,
+        purchaseCostMultiplier: 1,
+        extraOperatingExpense: 0
+      }
+    }],
+    purchases: [],
+    visits: [],
+    sales: [],
+    expensePayments: [],
+    dailySummaries: []
+  };
+}
+
+export function beginShopSimulation(state) {
+  if (state.shop.phase !== "planning") {
+    return { ok: false, error: "Shop can only open during planning." };
+  }
+
+  const next = cloneState(state);
+  next.shop.phase = "simulating";
+  next.updatedAt = new Date().toISOString();
+  next.shop.revision += 1;
+  return { ok: true, state: next };
+}
+
+export function commitSimulation(state, targetPhase = null) {
+  if (state.shop.phase !== "simulating") {
+    return { ok: false, error: "No active simulation to commit." };
+  }
+
+  const next = cloneState(state);
+  const expectedPhase = state.shop.currentDay === gameConfig.durationDays ? "finished" : "closing";
+  const requestedPhase = targetPhase || expectedPhase;
+  if (requestedPhase !== expectedPhase) {
+    return { ok: false, error: "The simulation cannot commit to that phase for this day." };
+  }
+  next.shop.phase = requestedPhase;
+  if (!VALID_PHASES.includes(next.shop.phase) || next.shop.phase === "planning" || next.shop.phase === "simulating") {
+    return { ok: false, error: "Invalid simulation target phase." };
+  }
+  next.updatedAt = new Date().toISOString();
+  next.shop.revision += 1;
+  for (const day of next.days) {
+    if (day.day === next.shop.currentDay) {
+      day.status = next.shop.phase === "finished" ? "finalized" : "closed";
+    }
+  }
+  return { ok: true, state: next };
+}
+
+export function advanceToNextDay(state) {
+  if (state.shop.phase !== "closing") {
+    return { ok: false, error: "Next day is only available after closing." };
+  }
+  if (state.shop.currentDay >= gameConfig.durationDays) {
+    return { ok: false, error: "The 30-day run is already complete." };
+  }
+
+  const next = cloneState(state);
+  next.shop.currentDay += 1;
+  next.shop.phase = "planning";
+  next.shop.activeEventId = "E00";
+  next.updatedAt = new Date().toISOString();
+  next.shop.revision += 1;
+
+  const openingInventory = {};
+  for (const [productId, item] of Object.entries(next.inventory)) {
+    openingInventory[productId] = {
+      quantity: item.quantityOnHand,
+      inventoryValue: item.inventoryValue
+    };
+  }
+
+  next.days.push({
+    sessionId: next.sessionId,
+    day: next.shop.currentDay,
+    eventId: "E00",
+    status: "planning",
+    openingCash: next.shop.cash,
+    openingOutstanding: next.shop.outstandingExpenses,
+    openingInventoryValue: Object.values(openingInventory).reduce((sum, item) => sum + item.inventoryValue, 0),
+    openingInventory,
+    openingReputation: next.shop.reputation,
+    activeUpgradeIds: [...next.ownedUpgrades.map((upgrade) => upgrade.upgradeId)],
+    baseVisitors: null,
+    visitorCount: null,
+    eventApplied: {
+      visitorMultiplier: 1,
+      purchaseCostMultiplier: 1,
+      extraOperatingExpense: 0
+    }
+  });
+  return { ok: true, state: next };
+}
