@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Current status:** M06 UI/UX & Artwork is complete and included in `main` and the `v0.6.1-portfolio-baseline` tag. Portfolio release preparation is limited to documentation and a baseline-pinned manual deployment workflow; Pages setup and public release await owner approval. M07 has not started and requires owner approval. Estimates are provisional, excluding major art rework and approval delays.
+**Current status:** M06 UI/UX & Artwork is complete and included in `main` and the `v0.6.1-portfolio-baseline` tag. Portfolio preparation is merged; its Pages workflow remains pinned to that baseline. M07 technical implementation and seeded validation are prepared for pull request review on `feature/m07-testing-balancing`. The owner accepted the policy-specific baseline findings for the educational V1 and directed that economic parameters and scoring remain unchanged. Human playtesting, formal contrast auditing, and untested browser compatibility remain outstanding release checks. Continue M08 preparation after the M07 merge; Pages setup, deployment verification, and publication remain owner-gated. Estimates are provisional, excluding major art rework and approval delays.
 
 | Milestone | Effort | Deliverable | Gate |
 |---|---:|---|---|
@@ -11,8 +11,8 @@
 | M04 Finance | complete; merged and approved | Daily summaries, P&L, cash flow, debt settlement and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable); 42 regression tests pass |
 | M05 Upgrades, events, score | complete; merged | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 50 regression tests pass |
 | M06 UI and accessibility | complete; merged | Five responsive views, atomic Quick Restock, paginated history, finance visualizations, temporary original SVG art | NFR01, NFR03–04, NFR06–07, AC19; 56 regression tests and browser smoke checks pass |
-| M07 Testing and balancing | not started; 4–6 h estimate | Full regression, seeded strategy simulation, playtest evidence | Owner approval; all AC/REC/NFR and documented balancing review |
-| M08 Publish and feedback | not started; 1–2 h estimate | Static deployment, release notes and hosting guide | Owner approves release and license/visibility |
+| M07 Testing and balancing | prepared for pull request review | Customer animation, 100-seed × four-strategy study, 62 regression tests and browser checks | AC49–50 and REC01–10 technical evidence documented; human playtests, contrast audit, and Edge/Firefox/Safari checks remain release checks; owner accepted baseline findings without tuning |
+| M08 Final Release | pending M07 merge | Baseline-pinned static deployment and final release preparation | Begin after M07 merge; owner enables Pages, dispatches workflow, verifies deployment, and approves any publication |
 
 Total M01–M08: 24–36 hours. Suggested schedule: Week 1 domain engine and tests, Week 2 complete playable app, Week 3 balancing, visual polish and release. With a day job, time-box 8–12 hours/week; defer polish if necessary but not accounting integrity or required tests.
 
@@ -65,7 +65,7 @@ refill-shop-tycoon/
     game-flow.test.js
 ```
 
-The M01 foundation, M02 inventory/pricing engine, M03 sales simulation, M04 finance engine, and M05 upgrades/events/scoring are merged. M06 replaces the test UI with the responsive Little Refill experience, including history, finance charts, results, upgrades, and final report. Production artwork, M07 balancing/playtesting, and M08 release remain future deliverables.
+The M01 foundation, M02 inventory/pricing engine, M03 sales simulation, M04 finance engine, M05 upgrades/events/scoring, and M06 responsive Little Refill experience are merged. M07 adds only the owner-approved presentation animation and validation/balancing evidence; it does not change mechanics or economy without a reviewed decision. Human playtesting and production artwork remain future work; M08 release readiness is prepared, with deployment and publication awaiting owner actions.
 
 M03 includes the event snapshots and sale-receipt settlement required by BR11–BR18. M04 adds daily expense accrual and close settlement. M05 completes event presentation, upgrade purchasing/effects, and final scoring/reporting. M06 changes the presentation layer only; it retains the existing engines, save format, and economic configuration.
 

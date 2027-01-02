@@ -24,9 +24,9 @@ Design pillars: sustainability, business thinking, cozy experience and visible g
 
 ## 2. Scope
 
-In scope: one shop; six products; three customer segments; purchase and pricing; daily simulated sales; profit, cash and liabilities; six random events plus normal days; four one-time upgrades; estimated packaging avoided; local save; a 30-day final report and restart.
+In scope: one shop; six products; three customer segments; purchase and pricing; daily simulated sales; profit, cash and liabilities; six random events plus normal days; four one-time upgrades; estimated packaging avoided; local save; a 30-day final report and restart; and presentation-only customer characters that move through the shop after a day's results are committed.
 
-Out of scope: character movement, real-time timers, multiplayer, employees, farming, crafting, production, shop expansion to multiple locations, e-commerce, payments, leaderboards, servers and real environmental impact certification.
+Out of scope: player-controlled character movement, real-time timers, multiplayer, employees, farming, crafting, production, shop expansion to multiple locations, e-commerce, payments, leaderboards, servers and real environmental impact certification.
 
 ## 3. Player experience
 
@@ -45,7 +45,7 @@ flowchart TD
     J --> K[Return to menu]
 ```
 
-Each morning the game reveals the day's event. The player purchases stock and adjusts sale prices before opening. Opening simulates the entire day once. At closing, sales, unmet demand, expenses, debt, and reputation are summarized. Optional upgrades are available after closing Days 1–29 and take effect the next morning. The game always allows completion of Day 30, even if cash is exhausted. No premature game over.
+Each morning the game reveals the day's event. The player purchases stock and adjusts sale prices before opening. Opening simulates the entire day once. At closing, sales, unmet demand, expenses, debt, and reputation are summarized. Customer characters then provide a short visual representation of the day's actual customer-segment mix; this animation is decorative, does not delay the committed results, and does not change game state or random draws. Optional upgrades are available after closing Days 1–29 and take effect the next morning. The game always allows completion of Day 30, even if cash is exhausted. No premature game over.
 
 First-run tutorial: explain buying a small assortment, prices vs demand, opening the shop, profit vs cash, and advancing a day. Provide concise contextual feedback and no mandatory long tutorial.
 

@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-The approved 30-day portfolio baseline (`v0.6.1-portfolio-baseline`, commit `26055cf`) includes M01–M06 and is merged into `main`. Portfolio release preparation is limited to documentation and a manually dispatched, baseline-pinned static deployment workflow. Do not enable Pages, deploy, publish a release, or change repository settings without explicit owner approval. Do not begin M07 until the owner approves it.
+The approved 30-day portfolio baseline (`v0.6.1-portfolio-baseline`, commit `26055cf`) includes M01–M06 and is merged into `main`; preserve its tags and immutable deployment target. M07 technical implementation and seeded validation are prepared for pull request review on `feature/m07-testing-balancing`. The owner accepted the documented policy-specific balance findings for the introductory educational V1 and directed that its economic parameters and scoring model remain unchanged. Keep 3–5 human playtests, formal contrast auditing, and untested Edge/Firefox/Safari compatibility documented as outstanding release checks. Proceed with M08 release preparation after M07 merges. Do not publish a release or change repository settings without explicit owner approval.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.
@@ -26,4 +26,4 @@ If documents disagree, stop and report the conflict; do not silently invent or c
 10. Before release, test desktop/mobile, keyboard flow, save/resume, a full 30-day run and reconciliation invariants.
 
 ## Do not do
-Do not add accounts, multiplayer, server storage, monetization, staff, farming, production, or character movement to V1. Do not claim balancing or browser tests passed unless executed. Do not publish or change repository visibility without owner consent.
+Do not add accounts, multiplayer, server storage, monetization, staff, farming, or production to V1. Do not add player-controlled movement or new gameplay effects to the customer animation. Do not claim balancing or browser tests passed unless executed. Do not publish or change repository visibility without owner consent.
