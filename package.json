@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node src/dev-server.js",
+    "balance:m07": "node scripts/m07-balance.js",
     "test": "node --test tests/*.test.js"
   }
 }

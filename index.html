@@ -52,6 +52,8 @@
                 <desc id="shop-scene-desc">A sunny neighborhood refill shop with wooden shelves, glass jars, a counter, and leafy plants.</desc>
                 <use href="./assets/little-refill-illustrations.svg#shop-interior"></use>
               </svg>
+              <div id="shop-inventory-indicators" class="shop-inventory-indicators" role="list" aria-label="Product quantities"></div>
+              <div id="customer-walkers" class="customer-walkers" aria-hidden="true" hidden></div>
             </div>
             <div class="shop-welcome">
               <p class="eyebrow">Your neighborhood refill shop</p>
@@ -95,6 +97,7 @@
               <span id="reputation-change" class="reputation-change"></span>
             </div>
             <div id="daily-result-metrics" class="result-grid"></div>
+            <p id="customer-visit-summary" class="customer-visit-summary"></p>
             <div class="result-notes">
               <p><strong>Best sellers</strong><span id="best-sellers">—</span></p>
               <p><strong>Stockouts</strong><span id="stockout-note">—</span></p>

@@ -102,7 +102,7 @@ Mobile: stack products into cards, keep Buy and price controls close to labels, 
 +----------------------------------------+
 ```
 
-No gameplay choices during simulation. Open Shop is disabled immediately; display progress only if needed, respect reduced motion, avoid artificial delays. If simulation fails, show error and retain last committed state; never duplicate records.
+No gameplay choices during simulation. Open Shop is disabled immediately; display progress only if needed, respect reduced motion, and avoid artificial delays. The deterministic simulation commits immediately. After a successful commit, animate one original customer character for each customer segment that visited, moving across the shop illustration; show the actual visit count for each segment in an accessible text equivalent. The animation is presentation-only, does not represent every visitor individually, and never delays results or consumes random draws. Under reduced-motion preference, show the same characters and counts statically. If simulation fails, show error and retain last committed state; never duplicate records.
 
 ## UI07 — Daily results
 
@@ -115,12 +115,15 @@ No gameplay choices during simulation. Open Shop is disabled immediately; displa
 | Cash / Inventory value / Outstanding   |
 | Product | Units sold | Stock left      |
 | Estimated packaging avoided +X kg     |
+| Customer mix [animated segment figures and counts] |
 | [Contextual insight]                   |
 | [Finance] [Upgrades]    [Next Day]     |
 +----------------------------------------+
 ```
 
 Use dynamic insight from actual results (stockouts, weak margin, best seller); don't imply unavailable causal certainty. Show incurred expenses and actual cash payments separately if debt exists. After upgrades refresh cash and asset values. On Day 30 transition to report, not Next Day.
+
+The customer figures are derived from recorded visits for the completed day, one figure per segment with at least one visit. They move across the shop scene only as a visual summary; counts remain visible and accurate if motion is reduced or unavailable.
 
 ## UI08 — Finance
 

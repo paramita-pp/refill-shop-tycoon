@@ -1,6 +1,6 @@
 # Acceptance Criteria and Test Cases
 
-**Status:** Acceptance criteria for V1. M01–M06 automated coverage and execution evidence are tracked in [README](../README.md); criteria without documented execution remain unrun. All acceptance checks must pass before release. Use seeded RNG or controlled draws for deterministic tests. Currency examples are THB; assertions use integer satang.
+**Status:** Acceptance criteria for V1. M01–M06 automated coverage and execution evidence are tracked in [README](../README.md); M07 customer-animation, shop-scene, and seeded-study evidence is in the [M07 report](./m07-balancing-report.md). Criteria without documented execution remain unrun. All acceptance checks must pass before release. Use seeded RNG or controlled draws for deterministic tests. Currency examples are THB; assertions use integer satang.
 
 ## Functional acceptance
 
@@ -59,6 +59,8 @@
 | AC46 | BR10 | Change price after previous day | Prior sale prices/revenue/COGS unchanged |
 | AC47 | BR11,13 | Validate config probability distributions | All normal mixes/preferences and event weights sum to 1; E05 mix sums to 1 |
 | AC48 | BR04 | Invalid action between simulation phases | Rejected without changing ledger or state |
+| AC49 | UI06–07 | Complete a day with visits from multiple segments, then with no visitors | Show one original animated character per segment actually represented and its actual count; show none for zero visits. The animation is non-blocking, does not change game state/RNG, and becomes static under reduced-motion preference. |
+| AC50 | UI06, AC49 | View the shop during planning, customer animation, closing, and finished phases; refresh or advance during animation | Shop interior remains visible, and all six stock counts stay attached to their product positions and reflect saved inventory. Normal-motion customer figures are removed when their animations finish; phase changes and refresh restore the scene without changing simulation state. Reduced-motion mode retains static figures. |
 
 ## Reconciliation tests (each day and whole run)
 
@@ -90,14 +92,14 @@ Example full-day fixture: initial cash ฿5,000, buy 20 Rice ×฿30, sell 12 ×
 | NFR07 | Persistence | Close/reopen tab, refresh planning/closing/finished, verify saved state and reset confirmation |
 | NFR08 | Full game | Complete 30 days with at least three varied strategies; verify report and restart |
 
-## Balancing protocol (not performed)
+## Balancing protocol (baseline performed)
 
-Run 100 shared seeds per strategy, 30 days each, with fixed documented heuristic and config version. Suggested strategies: low-price ~0.9× market; premium ~1.25×; balanced 1.0×; growth 1.0× plus early affordable upgrades. Round to legal price bounds. Use the same clearly specified restocking policy for comparisons (e.g. target 8–12 units/product, priority by prior stockouts; keep a cash reserve). Define exact allocation, tie-breaking and reserve before running; growth finances upgrades only after close. Do not label these strategies optimal.
+The M07 baseline used config `1.0.0`, 100 shared seeds (`m07-shared-001` through `m07-shared-100`), 30 days, and four strategies: low-price 0.90×, balanced 1.00×, premium 1.25×, and growth 1.00× plus eligible upgrades. The exact stock target, cash reserve, allocation/tie-breaking, rounding, upgrade order, reconciliation, and percentile policy are recorded in the [M07 report](./m07-balancing-report.md). Do not label these strategies optimal.
 
-Capture per run: seed, strategy, config, revenue, profit, closing cash, debt, inventory value, ROI, total estimated packaging avoided, conversion, stockout, reputation, upgrade timing and score. Compare median, p10/p90, loss and debt rates, score distribution and outlier seeds. Check all REC invariants every day.
+The study captured per run: seed, strategy, config, revenue, profit, closing cash, debt, inventory value, ROI, total estimated packaging avoided, conversion, stockout, reputation, upgrade timing and score. The summary and P10/median/P90 comparisons are in the [M07 report](./m07-balancing-report.md), and raw rows are in the [results CSV](./m07-balancing-results.csv). All 400 runs completed with daily reconciliation checks. The owner accepted the policy-specific findings for the educational V1 and directed that economic parameters and scoring remain unchanged. Human playtests, formal contrast auditing, and Edge/Firefox/Safari compatibility remain outstanding release checks.
 
-Review whether balanced reasonable play has a practical chance of profit; no single strategy should dominate every seed across all objectives. Evaluate price cutoff, stock shortages, energy payback/score inflation, reputation feedback loops and final target feasibility. Set quantitative balance thresholds with owner after first baseline, rather than making up pass results. Then playtest with 3–5 people and record time, confusion, perceived fun and difficulty.
+The study is descriptive for the documented policies and does not establish universal or real-world profitability. Disclose score saturation, simplified simulated profitability, Energy Efficiency's direct-payback gap, and strategy-specific results as documented in the [M07 report](./m07-balancing-report.md). Do not tune the approved economy or score model for V1. Conduct 3–5 first-time playtests and record task time, confusion, perceived fun, and difficulty as an outstanding release check.
 
 ## Release evidence
 
-For each test record ID, date, build/commit, input/seed, expected, actual, pass/fail and screenshot/log link if appropriate. Unexecuted tests must remain marked Not Run. M04–M06 evidence is recorded in [README](../README.md); remaining unexecuted release checks remain Not Run.
+For each test record ID, date, build/commit, input/seed, expected, actual, pass/fail and screenshot/log link if appropriate. Unexecuted tests must remain marked Not Run. M04–M06 evidence is recorded in [README](../README.md), and M07 evidence is in the [M07 report](./m07-balancing-report.md); remaining unexecuted release checks remain Not Run.

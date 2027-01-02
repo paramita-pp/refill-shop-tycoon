@@ -26,6 +26,8 @@ import {
 } from "./ui/history-model.js";
 import { getScreenState, getViewFromHash } from "./ui/navigation-model.js";
 import { applyRestock, previewRestock } from "./ui/restock-model.js";
+import { getCustomerVisitGroups } from "./ui/customer-animation-model.js";
+import { getShopInventoryIndicators } from "./ui/shop-scene-model.js";
 
 const ILLUSTRATIONS = "./assets/little-refill-illustrations.svg";
 const storage = window.localStorage;
@@ -34,6 +36,9 @@ const restockLines = document.querySelector("#restock-lines");
 const restockPreviewElement = document.querySelector("#restock-preview");
 const lowStockNotices = document.querySelector("#low-stock-notices");
 const dailyResults = document.querySelector("#daily-results");
+const shopInventoryIndicators = document.querySelector("#shop-inventory-indicators");
+const customerWalkers = document.querySelector("#customer-walkers");
+const customerVisitSummary = document.querySelector("#customer-visit-summary");
 const finalReportSection = document.querySelector("#final-report");
 const upgradeList = document.querySelector("#upgrade-list");
 const historyTabs = document.querySelector("#history-tabs");
@@ -274,6 +279,24 @@ function renderShopNotes() {
   }
   if (alertCount === 0) {
     lowStockNotices.append(node("p", "all-stock-note", "Your shelves are ready for today's neighbors."));
+  }
+}
+
+function renderShopInventoryIndicators() {
+  shopInventoryIndicators.replaceChildren();
+  for (const indicator of getShopInventoryIndicators(products, state?.inventory ?? null)) {
+    const quantity = indicator.quantity === null ? "—" : formatNumber(indicator.quantity);
+    const label = indicator.quantity === null
+      ? `${indicator.name}: no game started`
+      : `${indicator.name}: ${quantity} in stock`;
+    const marker = node("span", "shop-inventory-indicator", quantity);
+    marker.dataset.productId = indicator.productId;
+    marker.style.left = `${indicator.left}%`;
+    marker.style.top = `${indicator.top}%`;
+    marker.title = label;
+    marker.setAttribute("role", "listitem");
+    marker.setAttribute("aria-label", label);
+    shopInventoryIndicators.append(marker);
   }
 }
 
@@ -785,11 +808,37 @@ function renderUpgrades() {
 function renderDailyResults() {
   const screen = getScreenState(state, activeView);
   dailyResults.hidden = !screen.showDailyResults || activeView !== "shop";
+  customerWalkers.hidden = dailyResults.hidden || !state;
   if (dailyResults.hidden || !state) {
+    customerWalkers.replaceChildren();
+    customerVisitSummary.textContent = "";
     return;
   }
   const day = state.days[state.shop.currentDay - 1];
   const visits = state.visits.filter((visit) => visit.day === state.shop.currentDay);
+  const customerGroups = getCustomerVisitGroups(visits, state.shop.currentDay);
+  customerWalkers.replaceChildren();
+  customerGroups.forEach((group, index) => {
+    const walker = node("div", "customer-walker");
+    walker.style.setProperty("--customer-stop", `${16 + index * 24}%`);
+    walker.style.setProperty("--customer-delay", `${index * 140}ms`);
+    walker.append(icon(segmentSymbols.get(group.segmentId), "customer-walker-illustration"));
+    walker.append(node("span", "customer-visit-count", formatNumber(group.count)));
+    walker.addEventListener("animationend", (event) => {
+      if (event.target !== walker || event.animationName !== "customer-walk-in") {
+        return;
+      }
+      walker.remove();
+      if (customerWalkers.childElementCount === 0) {
+        customerWalkers.hidden = true;
+      }
+    }, { once: true });
+    customerWalkers.append(walker);
+  });
+  customerWalkers.hidden = customerGroups.length === 0;
+  customerVisitSummary.textContent = customerGroups.length
+    ? `Today's customer visits: ${customerGroups.map((group) => `${group.name}, ${formatNumber(group.count)}`).join("; ")}.`
+    : "No customers visited the shop today.";
   const sales = state.sales.filter((sale) => sale.day === state.shop.currentDay);
   const summary = state.dailySummaries.find((entry) => entry.day === state.shop.currentDay);
   const buyers = visits.filter((visit) => visit.outcome === "purchased").length;
@@ -1059,6 +1108,7 @@ function render() {
   stateElements.nextDay.hidden = !screen.canAdvanceDay;
   stateElements.nextDay.disabled = !screen.canAdvanceDay;
   renderShopNotes();
+  renderShopInventoryIndicators();
 
   if (activeView === "shop") {
     renderDailyResults();
