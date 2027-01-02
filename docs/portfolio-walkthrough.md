@@ -8,7 +8,7 @@
 
 Little Refill is a browser-based, 30-day business simulation built as an analytics engineering portfolio project. This walkthrough explores the player experience, deterministic simulation, transaction-ledger data model, financial reconciliation, automated tests, and the collaboration model behind an AI-assisted implementation.
 
-The game's prices, probabilities, and packaging values are fictional and have not completed the planned multi-seed balancing and playtesting work. The project is a portfolio prototype, not a commercial-ready game.
+The game's prices, probabilities, and packaging values are fictional. A 400-run, four-policy seeded baseline study is documented, but it does not establish real-world profitability or universal strategy performance. First-time human playtesting, a formal contrast audit, and broad cross-browser checks remain outstanding. The project is an educational simulation, not a commercial-ready game or validated forecasting tool.
 
 ## Walkthrough script (about 7 minutes)
 
@@ -56,7 +56,7 @@ Show the architecture diagram or source tree, then show `npm.cmd test` passing. 
 
 “The owner led the product direction, game requirements, economic decisions, validation, and UX choices. AI assistance was used for implementation, test development, browser checks, and documentation. The owner retained approval over scope and release decisions.”
 
-“This is a prototype. Its parameters are fictional and still need the planned seeded balancing and player testing. The illustrations are temporary, saves stay in the local browser, and no commercial-readiness claim is made. The project demonstrates how product rules, state, transactions, and analytics can come together in a complete playable workflow.”
+“This is an educational simulation with fictional parameters. A shared-seed study explored four fixed policies, and its limits are documented; it is not a forecast of real-world profitability. First-time human playtesting, a formal contrast audit, and broad browser validation remain open. The illustrations are temporary, saves stay in the local browser, and no commercial-readiness claim is made. The project demonstrates how product rules, state, transactions, and analytics can come together in a complete playable workflow.”
 
 ## Recommended screen-recording sequence
 
@@ -77,4 +77,4 @@ Show the architecture diagram or source tree, then show `npm.cmd test` passing. 
 - **Accounting integrity:** weighted-average COGS, accrued expenses, actual cash settlement, capitalized upgrades, and balance-sheet reconciliation.
 - **Determinism and data quality:** persisted seeded RNG, reproducible scenarios, atomic invalid-action behavior, and daily/whole-run REC checks.
 - **Human/AI collaboration:** owner-led requirements and product decisions separated from AI-assisted code, tests, and documentation.
-- **Responsible claims:** synthetic economy parameters, estimated packaging avoided, incomplete legacy history, and unvalidated balancing are clearly disclosed.
+- **Responsible claims:** synthetic economy parameters, policy-specific 400-run evidence, score saturation, simplified profitability, estimated packaging avoided, incomplete legacy history, and outstanding usability/accessibility/browser checks are clearly disclosed.

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Current status:** M06 UI/UX & Artwork is complete and included in `main` and the `v0.6.1-portfolio-baseline` tag. Portfolio preparation is merged; its Pages workflow remains pinned to that baseline. M07 technical implementation and seeded validation are prepared for pull request review on `feature/m07-testing-balancing`. The owner accepted the policy-specific baseline findings for the educational V1 and directed that economic parameters and scoring remain unchanged. Human playtesting, formal contrast auditing, and untested browser compatibility remain outstanding release checks. Continue M08 preparation after the M07 merge; Pages setup, deployment verification, and publication remain owner-gated. Estimates are provisional, excluding major art rework and approval delays.
+**Current status:** M06 UI/UX & Artwork is included in the preserved `v0.6.1-portfolio-baseline` tag. M07 is merged into `main` at `0852dc3`; its owner-reviewed policy-specific results are accepted for the educational V1 with economic parameters and scoring unchanged. M08 Release Preparation & Final Documentation is active on `feature/m08-release-preparation`. Human playtesting, formal contrast auditing, and untested browser compatibility remain outstanding release checks. Pages configuration, deployment, tag creation, and publication remain owner-gated.
 
 | Milestone | Effort | Deliverable | Gate |
 |---|---:|---|---|
@@ -11,8 +11,8 @@
 | M04 Finance | complete; merged and approved | Daily summaries, P&L, cash flow, debt settlement and reconciliation | AC10, AC12, AC21, AC34–36, AC45, REC01–10 (applicable); 42 regression tests pass |
 | M05 Upgrades, events, score | complete; merged | Four upgrades, full event experience, final report and scoring UI | AC15–16, AC22–23, AC35, AC37–42, AC47; 50 regression tests pass |
 | M06 UI and accessibility | complete; merged | Five responsive views, atomic Quick Restock, paginated history, finance visualizations, temporary original SVG art | NFR01, NFR03–04, NFR06–07, AC19; 56 regression tests and browser smoke checks pass |
-| M07 Testing and balancing | prepared for pull request review | Customer animation, 100-seed × four-strategy study, 62 regression tests and browser checks | AC49–50 and REC01–10 technical evidence documented; human playtests, contrast audit, and Edge/Firefox/Safari checks remain release checks; owner accepted baseline findings without tuning |
-| M08 Final Release | pending M07 merge | Baseline-pinned static deployment and final release preparation | Begin after M07 merge; owner enables Pages, dispatches workflow, verifies deployment, and approves any publication |
+| M07 Testing and balancing | complete; merged | Customer animation, 100-seed × four-strategy study, 62 regression tests and browser checks | Owner accepted policy-specific findings for educational V1; economy and score unchanged; human playtests, contrast audit, and Edge/Firefox/Safari checks remain release checks |
+| M08 Release preparation & final documentation | in progress | Portfolio README, V1 release notes/changelog, release checklist, static deployment verification | Static deployment prepared but not published; outstanding human/accessibility/browser checks disclosed; owner approves settings, tag and publication |
 
 Total M01–M08: 24–36 hours. Suggested schedule: Week 1 domain engine and tests, Week 2 complete playable app, Week 3 balancing, visual polish and release. With a day job, time-box 8–12 hours/week; defer polish if necessary but not accounting integrity or required tests.
 
@@ -65,7 +65,7 @@ refill-shop-tycoon/
     game-flow.test.js
 ```
 
-The M01 foundation, M02 inventory/pricing engine, M03 sales simulation, M04 finance engine, M05 upgrades/events/scoring, and M06 responsive Little Refill experience are merged. M07 adds only the owner-approved presentation animation and validation/balancing evidence; it does not change mechanics or economy without a reviewed decision. Human playtesting and production artwork remain future work; M08 release readiness is prepared, with deployment and publication awaiting owner actions.
+The M01 foundation, M02 inventory/pricing engine, M03 sales simulation, M04 finance engine, M05 upgrades/events/scoring, M06 responsive Little Refill experience, and M07 presentation animation/balance evidence are merged. M07 did not change economic parameters or scoring. Human playtesting and formal contrast/cross-browser checks remain outstanding; M08 prepares the static V1 deployment and final documentation without publishing.
 
 M03 includes the event snapshots and sale-receipt settlement required by BR11–BR18. M04 adds daily expense accrual and close settlement. M05 completes event presentation, upgrade purchasing/effects, and final scoring/reporting. M06 changes the presentation layer only; it retains the existing engines, save format, and economic configuration.
 
@@ -94,11 +94,11 @@ Implementation: isolate deterministic domain functions from browser UI. Prefer n
 - [ ] Save/resume, event persistence and duplicate-action protection work.
 - [ ] Final report, score and restart work.
 - [ ] AC, REC and NFR tests pass; report command/output and known gaps.
-- [ ] Seeded balancing comparison recorded; owner reviews config and thresholds.
+- [x] Seeded balancing comparison recorded and reviewed; owner accepted the policy-specific results for V1 without changing the economy or score model.
 - [ ] 3–5 actual playtesters; document usability, difficulty and playtime.
-- [ ] Keyboard and responsive design verified.
+- [x] Keyboard and responsive smoke checks verified; formal contrast and broader browser checks remain outstanding.
 - [ ] Original/authorized assets with attribution, privacy and licensing reviewed.
-- [ ] README with launch/build instructions and release notes updated.
+- [x] README, local setup, changelog, V1 release notes, and release checklist prepared; deployment and publication remain owner-gated.
 - [ ] Owner approves publication and repository visibility.
 
 ## Version control
@@ -107,4 +107,4 @@ Suggested commits: `docs: add initial V1 game design baseline`, `feat: implement
 
 ## Remaining design and balancing work
 
-The owner approved the V1 design and implementation. README D07–D09 and GDD section 12 retain unvalidated economic parameters and open brand/art/accessibility/publishing decisions for later review. Do not tune the economy or expand scope silently.
+The owner approved the V1 design and implementation and accepted the M07 policy-specific balance findings for this educational simulator. The parameters remain synthetic, not a validated forecasting model. Retain the outstanding playtesting, contrast, cross-browser, art, and publication checks; do not tune the economy or expand scope silently.
