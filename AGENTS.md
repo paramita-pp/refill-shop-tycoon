@@ -1,7 +1,7 @@
 # Agent instructions — Refill Shop Tycoon
 
 ## Current phase
-The approved 30-day portfolio baseline (`v0.6.1-portfolio-baseline`, commit `26055cf`) includes M01–M06 and is merged into `main`; preserve its tags and immutable deployment target. M07 technical implementation and seeded validation are prepared for pull request review on `feature/m07-testing-balancing`. The owner accepted the documented policy-specific balance findings for the introductory educational V1 and directed that its economic parameters and scoring model remain unchanged. Keep 3–5 human playtests, formal contrast auditing, and untested Edge/Firefox/Safari compatibility documented as outstanding release checks. Proceed with M08 release preparation after M07 merges. Do not publish a release or change repository settings without explicit owner approval.
+The approved 30-day portfolio baseline (`v0.6.1-portfolio-baseline`, commit `26055cf`) includes M01–M06; M07 is merged into `main` at `0852dc3`. Preserve all existing tags and do not alter approved economic parameters or scoring rules. M08 release preparation is active on `feature/m08-release-preparation`. Clearly disclose synthetic economics, policy-specific balance results, score saturation, simplified profitability, upgrade payback, and the limitations of estimated packaging metrics. Keep 3–5 human playtests, formal contrast auditing, and untested Edge/Firefox/Safari compatibility documented as outstanding release checks. Do not create/push the proposed `v1.0.0` tag, publish the website/release, or change repository settings without explicit owner approval.
 
 ## Source of truth
 - game-design-document.md: product scope and player experience.

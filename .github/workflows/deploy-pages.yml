@@ -1,4 +1,4 @@
-name: Deploy portfolio baseline to GitHub Pages
+name: Deploy Little Refill V1 to GitHub Pages
 
 on:
   workflow_dispatch:
@@ -21,25 +21,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the approved portfolio baseline
+      - name: Check out the approved M07 game baseline
         uses: actions/checkout@v4
         with:
-          # v0.6.1-portfolio-baseline; intentionally excludes later game changes.
-          ref: 26055cfe822c5f65b4315436342876ee884d5392
+          # M07 merge commit; M08 changes documentation and deployment packaging only.
+          ref: 0852dc374ea9c4f3bda0d1717bc9ff23a60e0753
           persist-credentials: false
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Stage static game files
+      - name: Stage browser runtime files
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site/src"
           cp index.html "$RUNNER_TEMP/site/"
-          cp -R src assets "$RUNNER_TEMP/site/"
+          cp src/main.js src/styles.css "$RUNNER_TEMP/site/src/"
+          cp -R src/config src/engine src/state src/ui "$RUNNER_TEMP/site/src/"
+          cp -R assets "$RUNNER_TEMP/site/"
           test -f "$RUNNER_TEMP/site/index.html"
           test -f "$RUNNER_TEMP/site/src/main.js"
+          test -f "$RUNNER_TEMP/site/src/config/game-config.json"
+          test -f "$RUNNER_TEMP/site/src/ui/shop-scene-model.js"
           test -f "$RUNNER_TEMP/site/assets/little-refill-illustrations.svg"
+          test ! -e "$RUNNER_TEMP/site/src/dev-server.js"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

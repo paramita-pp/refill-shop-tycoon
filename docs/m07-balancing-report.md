@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-M07 implementation and technical checks are complete on `feature/m07-testing-balancing`, based on `4dfa979`, and are prepared for pull request review. The owner approved presentation-only moving customer characters and reviewed the balance findings, accepting them for V1 as an introductory educational business simulator. The owner directed that existing economic parameters and scoring rules remain unchanged. The animation uses the existing original customer-segment SVGs, appears after committed daily results, displays actual segment counts in accessible text, is removed when its animation finishes, and becomes static under reduced-motion preference.
+M07 implementation and technical checks are complete and merged into `main` at `0852dc3` from `feature/m07-testing-balancing`. The owner approved presentation-only moving customer characters and reviewed the balance findings, accepting them for V1 as an introductory educational business simulator. The owner directed that existing economic parameters and scoring rules remain unchanged. The animation uses the existing original customer-segment SVGs, appears after committed daily results, displays actual segment counts in accessible text, is removed when its animation finishes, and becomes static under reduced-motion preference.
 
 No approved economic configuration values, score weights, thresholds, or business rules were changed. The seed study below describes results under specific policies; it is not a claim that the game is commercially balanced or that every strategy or play style is profitable.
 
@@ -90,4 +90,4 @@ These are disclosed V1 limitations, not proposed parameter changes. The owner re
 - **Outstanding release checks:** NFR04's 3–5 first-time human playtests have not been performed; automated and agent-run checks cannot establish whether the game is easy to understand, enjoyable, or appropriately challenging. This is especially important given the owner's separate usability feedback.
 - **Outstanding release checks:** NFR05 was checked only in Chromium 150, not current Edge, Firefox, or Safari. A formal color-contrast audit also remains outstanding. Do not mark these checks complete without performing them.
 - No gameplay or economic values were changed. The seed study evaluates one fixed stocking heuristic and four price/upgrade policies; its results are not universal strategy guarantees.
-- M08 release preparation is to proceed after M07 is merged. GitHub Pages settings, deployment, release publication, and any change to repository visibility remain separate owner-gated actions.
+- M08 release preparation is documented on `feature/m08-release-preparation`. GitHub Pages settings, deployment, release publication, and any change to repository visibility remain separate owner-gated actions.

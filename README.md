@@ -2,15 +2,30 @@
 
 A 30-day browser simulation of a neighborhood refill shop. Plan stock and prices, respond to daily events, serve customers, invest in upgrades, and reconcile the shop's financial and sustainability results.
 
-> **Portfolio baseline:** [`v0.6.1-portfolio-baseline`](https://github.com/paramita-pp/refill-shop-tycoon/tree/v0.6.1-portfolio-baseline), commit `26055cf`. This is a fixed, approved 30-day edition; later gameplay work is not included.
+> **Preserved portfolio baseline:** [`v0.6.1-portfolio-baseline`](https://github.com/paramita-pp/refill-shop-tycoon/tree/v0.6.1-portfolio-baseline), commit `26055cf`, contains M01–M06. M07 adds presentation-only customer animation and validation evidence; the current V1 candidate includes M07 without changing the approved economic parameters or scoring rules.
 
-**Live demo:** GitHub Pages is not enabled or deployed yet. The candidate URL is [https://paramita-pp.github.io/refill-shop-tycoon/](https://paramita-pp.github.io/refill-shop-tycoon/) and is **not live or verified**. Deployment is prepared as a manual workflow pinned to the portfolio baseline and requires owner approval and a GitHub Pages setting change.
+**Live demo:** GitHub Pages is not enabled or deployed yet. The candidate URL is [https://paramita-pp.github.io/refill-shop-tycoon/](https://paramita-pp.github.io/refill-shop-tycoon/) and is **not live or verified**. Deployment is prepared as a manual workflow pinned to the merged M07 game commit and requires owner approval and a GitHub Pages setting change.
 
 ## Project overview
 
 Little Refill turns small-shop operations into a deterministic, turn-based business simulation. Each day, players make inventory and pricing decisions, then see how seeded customer demand, product availability, pricing, events, and expenses affect sales, cash, profit, reputation, and estimated packaging avoided. A 30-day report summarizes the run.
 
 The project demonstrates end-to-end business simulation, data modeling, analytics engineering, and AI-assisted product development. Its economy and sustainability values are fictional gameplay parameters, not real supplier, market, or environmental measurements.
+
+### Audience and educational objectives
+
+Little Refill is intended for students, employees, data professionals, aspiring entrepreneurs, and small business owners who want a guided introduction to basic retail operations. It is a learning aid, not a financial forecast or substitute for business training.
+
+| Topic | What the simulation demonstrates |
+|---|---|
+| Inventory management | Purchases use available cash and storage; sales reduce stock and carrying value. Stockouts represent unmet product demand. |
+| Pricing and margins | Compare selling price, weighted-average unit cost, gross profit, and the demand trade-off from higher prices. |
+| Customer demand | Seeded visits, customer segments, price sensitivity, events, and reputation affect simulated demand and sales. |
+| Cash flow versus profit | Inventory purchases and upgrade spending use cash immediately, while COGS and operating expenses affect profit by accounting rules. |
+| Expenses and liabilities | Expenses are recognized when incurred, even if cash is insufficient to pay them at once. |
+| Capital expenditure | Upgrade purchases are recorded as assets rather than operating expenses and take effect the following day. |
+| Business performance | Daily and cumulative reports connect immutable transactions to financial summaries and reconciliation checks. |
+| Packaging estimate | Units sold are multiplied by synthetic packaging weights; the result is an illustrative estimate, not measured environmental impact. |
 
 ### Screenshots
 
@@ -29,7 +44,25 @@ The images show the same fixed-seed reference scenario after Day 1: buy 10 units
 - Five responsive views: Shop, Inventory & Pricing, Finance, Upgrades, and History.
 - Atomic Quick Restock preview, charts derived from saved financial summaries, and filtered/paginated transaction history.
 - Browser save/restore and confirmed reset using `localStorage`; no account, backend, paid service, or external runtime dependency.
-- M07 feature branch: product-anchored stock indicators and presentation-only customer figures after closing, with saved-visit counts and reduced-motion support; not included in the tagged portfolio baseline.
+- M07, merged into `main` after the tagged portfolio baseline: product-anchored inventory indicators and presentation-only customer figures after closing, with saved-visit counts and reduced-motion support.
+
+### Gameplay quick start
+
+Start or resume a saved shop. Each morning, review the revealed event, prepare stock and prices in **Inventory & Pricing**, then choose **Open Shop** once. The day simulates immediately using the saved seed. Review customer outcomes, cash, profit, stock notes, and the estimated packaging metric; during closing, optional upgrades can be purchased on Days 1–29. Choose **Next day** to continue. After Day 30, review the final report. The game saves locally in the current browser profile.
+
+```mermaid
+flowchart TD
+    A[New or resumed game] --> B[Planning: review event]
+    B --> C[Buy stock and set prices]
+    C --> D[Open shop once]
+    D --> E[Seeded customer visits and sales]
+    E --> F[Close: accrue expenses and reconcile]
+    F --> G{Day 30?}
+    G -->|No| H[Optional capitalized upgrade]
+    H --> I[Next day and persisted event]
+    I --> B
+    G -->|Yes| J[Final report and score]
+```
 
 ## System architecture
 
@@ -94,7 +127,7 @@ The [business rules](docs/business-rules.md) are normative. In brief:
 
 ## Testing and verification
 
-The tagged portfolio baseline has **56 automated regression tests**. The M07 feature branch expands this to **62 passing tests** with customer-animation, shop-scene indicator, and full-run seeded-policy checks. Coverage includes seeded repeatability, phase and save/restore behavior, event persistence, inventory and pricing validation, finance and liability settlement, score boundaries, atomic Quick Restock, navigation/history models, and reconciliation invariants. `npm.cmd test` runs the full suite; [M07 balance evidence](docs/m07-balancing-report.md) records the 400-run study and scene verification.
+The tagged portfolio baseline has **56 automated regression tests**. The M07 changes merged into `main` add customer-animation and shop-scene tests, bringing the suite to **62 passing tests**, alongside deterministic full-run seeded-policy checks. Coverage includes RNG repeatability, phase and save/restore behavior, event persistence, inventory/pricing validation, finance and liabilities, score boundaries, Quick Restock atomicity, navigation/history models, and reconciliation invariants. `npm.cmd test` runs the full suite; [M07 balance evidence](docs/m07-balancing-report.md) documents the 400-run study and scene verification. The owner accepted the policy-specific results for V1; they do not prove universal or real-world profitability.
 
 The reference browser scenario shown above produced Day 1 revenue of ฿1,720, COGS of ฿1,075, gross profit of ฿645, operating expenses of ฿80, operating profit of ฿565, closing cash of ฿4,340, inventory value of ฿1,225, and net assets of ฿5,565. It is a deterministic functional example, not evidence that the game economy is balanced.
 
@@ -117,8 +150,8 @@ The attached screenshots were captured in headless Chrome at 1440 × 1100 and 39
 | M01–M05: project state, inventory, simulation, finance, events/upgrades/scoring | Complete and merged |
 | M06: responsive UI/UX and temporary original artwork | Complete and included in portfolio baseline |
 | Portfolio release preparation | Documentation and deployment workflow prepared; Pages and GitHub Release await owner approval |
-| M07: customer animation, seeded balance analysis, and technical testing | Prepared for pull request review; owner accepted baseline findings for V1 with no economic or scoring changes. Human playtesting, contrast audit, and broader browser checks remain outstanding release checks |
-| M08: Final Release | Preparation to proceed after M07 merge; Pages setup, deployed browser verification, and publication remain owner-gated |
+| M07: customer animation, seeded balance analysis, and technical testing | Merged into `main`; 62 tests and technical checks pass. Owner accepted the findings for V1 without changing the economy or score. Human playtesting, contrast audit, and broader browser checks remain outstanding release checks |
+| M08: Release preparation and final documentation | In progress on `feature/m08-release-preparation`; deployment, publication, and repository settings remain owner-gated |
 
 **Owner-led contributions:** product direction and approval, game design and business requirements, economic parameter decisions, validation/UAT, and UX/product decisions. **AI-assisted contributions:** code implementation, automated test development, browser verification, and documentation. Product scope, milestone gates, and publication decisions remain owner-controlled.
 
@@ -148,20 +181,20 @@ npm.cmd run balance:m07
 
 ## GitHub Pages and release status
 
-`.github/workflows/deploy-pages.yml` is designed for **manual dispatch only** and checks out the immutable baseline commit `26055cfe822c5f65b4315436342876ee884d5392`, regardless of later branch changes. It stages only the static game files and does not deploy automatically on pushes. Relative asset/module paths allow the game to run from the GitHub Pages project subpath.
+`.github/workflows/deploy-pages.yml` is designed for **manual dispatch only** and checks out the immutable M07 game commit `0852dc374ea9c4f3bda0d1717bc9ff23a60e0753`. It stages the static game files needed by the browser and does not deploy automatically on pushes. It excludes the local development server, tests, balance scripts, and other repository files. Relative module and asset paths support the GitHub Pages project subpath. The existing `v0.6.0-business-simulator` and `v0.6.1-portfolio-baseline` tags remain unchanged; the proposed `v1.0.0` tag has not been created.
 
-**Not yet deployed:** this repository does not currently have GitHub Pages configured. After this preparation is reviewed and merged, the owner must set **Settings → Pages → Build and deployment → Source → GitHub Actions**, then manually dispatch the workflow. Only after a successful deployment and browser check should the candidate URL above be described as live. The proposed GitHub Release notes for `v0.6.1-portfolio-baseline` are in [docs/release-notes-v0.6.1-portfolio-baseline.md](docs/release-notes-v0.6.1-portfolio-baseline.md); no release has been published.
+**Not yet deployed:** the candidate URL above has not been verified live. After this preparation is reviewed and merged, the owner must set **Settings → Pages → Build and deployment → Source → GitHub Actions**, then manually dispatch the workflow. Only after a successful run and deployed browser check should the demo be described as live. Draft V1 notes are in [docs/release-notes-v1.md](docs/release-notes-v1.md); neither the `v1.0.0` tag nor a GitHub Release has been created.
 
 ## Known limitations and future work
 
-- The M07 400-run baseline study is complete and owner-reviewed. Score saturation, simplified policy-specific profitability evidence, Energy Efficiency's direct-payback gap, and strategy limitations are documented and accepted for the educational V1. No economic parameters or scoring rules were changed. Three-to-five first-time human playtests, formal contrast auditing, and Edge/Firefox/Safari checks remain outstanding release checks.
+- Economic parameters are synthetic; the 400-run, policy-specific study produced relatively high profitability and ROI for the tested policies. Score saturation is possible, and Energy Efficiency's direct operating-cost savings do not repay its purchase price within the 30-day run. The owner reviewed and accepted these limitations for the educational V1; no economic parameters or scoring rules were changed.
+- Three-to-five first-time human playtests, a formal contrast audit, and Edge/Firefox/Safari compatibility checks remain outstanding release checks. These are not claimed as passed.
 - Browser saves are local to one browser profile/device; there is no cloud backup or cross-device synchronization.
 - Illustrations are temporary original SVGs, not production artwork. There is no sound or guided tutorial.
-- A formal accessibility/contrast audit and broad cross-browser compatibility test remain outstanding.
 - Legacy saves with incomplete pre-finance history disclose the accounting gap; whole-run ROI and score are withheld rather than presented as validated.
-- The game is a portfolio prototype, not a commercially ready or fully balanced product. No license is granted by this repository's documentation.
+- The game is an educational simulation, not a validated real-world business forecasting tool or commercial-ready product. No license is granted by this repository's documentation.
 
-Future steps: merge the M07 pull request; continue M08 preparation; complete the outstanding human, contrast, and browser release checks; have the owner enable Pages and approve publication; verify the deployed demo; and pursue production artwork decisions.
+Future steps: review and merge M08; complete or explicitly accept the outstanding human, contrast, and browser checks; obtain owner approval for Pages settings, deployment, and publication; and pursue production artwork decisions.
 
 ## Design and project documents
 
@@ -174,6 +207,9 @@ Future steps: merge the M07 pull request; continue M08 preparation; complete the
 | [Test cases](docs/test-cases.md) | Acceptance, reconciliation and balancing tests |
 | [Development roadmap](docs/development-roadmap.md) | Milestones, deliverables and review gates |
 | [M07 balancing report](docs/m07-balancing-report.md) | Seed policy, results, regression and browser evidence |
+| [Changelog](CHANGELOG.md) | User-facing version history |
+| [V1 release notes](docs/release-notes-v1.md) | Draft release text for the proposed V1.0.0 release |
+| [Release checklist](docs/release-checklist.md) | Static deployment readiness, outstanding checks, and owner actions |
 | [Portfolio walkthrough](docs/portfolio-walkthrough.md) | Suggested 5–10 minute English video plan |
 | [Release notes draft](docs/release-notes-v0.6.1-portfolio-baseline.md) | Unpublished portfolio release text |
 | [AGENTS.md](AGENTS.md) | Instructions for coding agents |
@@ -321,7 +357,7 @@ All economic values, probabilities and packaging weights are fictional gameplay 
 | D04 | Clarified | Upgrades purchased after closing; usable next morning; no upgrades after Day 30 |
 | D05 | Clarified | One product per visit; uniformly random requested quantity between 1 and segment maximum |
 | D06 | Clarified | Prioritize overdue expenses at each cash receipt; allow opening even with debt |
-| D07 | Unvalidated | All demand, event, pricing, expense, upgrade and score parameters need balancing |
+| D07 | Reviewed | M07 tested four fixed policies across 400 seeded runs; findings were accepted for educational V1. Parameters remain synthetic and are not real-world validated. |
 | D08 | Clarified | Integer satang ledger, seeded random generator, immutable completed-day records |
 | D09 | Open | Final art, audio, accessibility playtest, brand and publishing license |
 
